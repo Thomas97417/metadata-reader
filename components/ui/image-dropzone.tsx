@@ -7,6 +7,8 @@ import { useFileUpload } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./buttons/button";
 
+const formats = "PNG, JPEG or WebP";
+
 type ImageDropzoneProps = {
   onFiles: (files: File[]) => void;
   multiple?: boolean;
@@ -67,8 +69,14 @@ export function ImageDropzone({ onFiles, multiple = false }: ImageDropzoneProps)
               ? "Drop your images here"
               : "Drop your image here"}
         </span>
-        <span className="relative mt-2 text-sm text-muted-foreground">
-          PNG, JPEG or WebP {multiple && " · Multiple files supported"}
+        <span className="relative mt-2 grid place-items-center text-sm text-muted-foreground">
+          <span
+            aria-hidden={!multiple}
+            className="col-start-1 row-start-1 aria-[hidden=true]:invisible"
+          >
+            {formats} · Multiple files supported
+          </span>
+          {!multiple && <span className="col-start-1 row-start-1">{formats}</span>}
         </span>
         <span className={cn(buttonVariants(), "relative mt-6")}>
           <ArrowUpTrayIcon strokeWidth={1.9} />
