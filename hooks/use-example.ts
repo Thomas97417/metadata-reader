@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { useImageContext } from "@/context/image-context";
+import { useOpenImages } from "./use-open-images";
 import type { Example } from "@/data/examples";
 
 export function useExample() {
-  const router = useRouter();
-  const { openImage } = useImageContext();
+  const { openImages } = useOpenImages();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -19,8 +17,7 @@ export function useExample() {
       const response = await fetch(`/artwork/${example.id}.webp`);
       if (!response.ok) throw new Error("Example unavailable");
       const blob = await response.blob();
-      openImage(new File([blob], `${example.id}.webp`, { type: "image/webp" }));
-      router.push("/extract");
+      openImages([new File([blob], `${example.id}.webp`, { type: "image/webp" })]);
     } catch {
       setError("Couldn’t load the example. Please try again.");
     } finally {

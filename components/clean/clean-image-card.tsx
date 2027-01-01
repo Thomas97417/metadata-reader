@@ -8,7 +8,9 @@ import {
   ExclamationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import { type CleanableFile, useCleanContext } from "@/context/clean-context";
+import { type WorkspaceImage, useWorkspace } from "@/context/workspace-context";
+import { LocalImage } from "@/components/ui/local-image";
+import { ScanIcon } from "@/components/ui/tool-icons";
 import { fileSize } from "@/lib/utils";
 import { Button } from "@/components/ui/buttons/button";
 
@@ -19,20 +21,30 @@ const states = {
   error: { icon: ExclamationCircleIcon, label: "Failed", color: "text-destructive" },
 };
 
-export default function CleanImageCard({ item }: { item: CleanableFile }) {
-  const { isProcessing, removeFile, downloadFile } = useCleanContext();
-  const { file, preview, status } = item;
+export default function CleanImageCard({ item }: { item: WorkspaceImage }) {
+  const { isProcessing, removeFile, cleanAndDownload, inspect } = useWorkspace();
+  const { file, status } = item;
   const { icon: Icon, label, color } = states[status];
 
   return (
     <article className="panel min-w-0 overflow-hidden rounded-2xl">
       <div className="relative aspect-[4/3] bg-muted">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={preview}
-          alt={file.name}
-          className="absolute inset-0 size-full object-cover"
-        />
+        <button
+          id={`inspect-${item.id}`}
+          type="button"
+          className="group absolute inset-0 scroll-mb-44 overflow-hidden focus-visible:-outline-offset-4 sm:scroll-mb-28"
+          aria-label={`Inspect ${file.name}`}
+          onClick={() => inspect(item.id)}
+        >
+          <LocalImage
+            file={file}
+            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+          <span className="absolute top-2 left-2 flex h-8 items-center gap-1.5 rounded-full bg-black/60 px-2.5 text-xs font-medium text-white backdrop-blur-md">
+            <ScanIcon className="size-4" />{" "}
+            <span className="hidden sm:inline">Inspect</span>
+          </span>
+        </button>
         <Button
           variant="ghost"
           size="icon"
@@ -48,7 +60,8 @@ export default function CleanImageCard({ item }: { item: CleanableFile }) {
             size="sm"
             variant="ink"
             className="absolute right-2 bottom-2 h-8 gap-1.5 px-3 text-xs shadow-md"
-            onClick={() => downloadFile(item)}
+            onClick={() => cleanAndDownload(item)}
+            disabled={isProcessing}
             aria-label={`Save ${file.name}`}
           >
             <ArrowDownTrayIcon /> Save
@@ -65,7 +78,7 @@ export default function CleanImageCard({ item }: { item: CleanableFile }) {
             {label}
           </span>
           <span className="text-muted-foreground">
-            {fileSize(item.cleanedBlob?.size ?? file.size)}
+            {fileSize(item.cleaned?.size ?? file.size)}
           </span>
         </div>
       </div>

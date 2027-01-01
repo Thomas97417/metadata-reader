@@ -7,33 +7,21 @@ import { useFileUpload } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "./buttons/button";
 
-const formats = "PNG, JPEG or WebP";
-
 type ImageDropzoneProps = {
   onFiles: (files: File[]) => void;
-  multiple?: boolean;
   dropAnywhere?: boolean;
 };
 
-export function ImageDropzone({
-  onFiles,
-  multiple = false,
-  dropAnywhere = false,
-}: ImageDropzoneProps) {
+export function ImageDropzone({ onFiles, dropAnywhere = false }: ImageDropzoneProps) {
   const { isDragging, openFileDialog, inputProps, dropProps, error } = useFileUpload(
     onFiles,
-    multiple,
     dropAnywhere ? "page" : "element",
   );
-  const dropLabel = dropAnywhere
-    ? "Drop an image anywhere"
-    : multiple
-      ? "Drop your images here"
-      : "Drop your image here";
+  const dropLabel = dropAnywhere ? "Drop images anywhere" : "Drop your images here";
 
   return (
     <div className="w-full">
-      <input {...inputProps} aria-label={multiple ? "Choose images" : "Choose image"} />
+      <input {...inputProps} aria-label="Choose images" />
       <button
         type="button"
         onClick={openFileDialog}
@@ -77,14 +65,8 @@ export function ImageDropzone({
         <span className="relative text-xl font-[550] tracking-tight sm:text-2xl">
           {isDragging ? "Release to open" : dropLabel}
         </span>
-        <span className="relative mt-2 grid place-items-center text-sm text-muted-foreground">
-          <span
-            aria-hidden={!multiple}
-            className="col-start-1 row-start-1 aria-[hidden=true]:invisible"
-          >
-            {formats} · Multiple files supported
-          </span>
-          {!multiple && <span className="col-start-1 row-start-1">{formats}</span>}
+        <span className="relative mt-2 text-sm text-balance text-muted-foreground">
+          PNG, JPEG or WebP · Multiple files supported
         </span>
         <span className={cn(buttonVariants(), "relative mt-6")}>
           <ArrowUpTrayIcon strokeWidth={1.9} />

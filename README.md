@@ -1,12 +1,12 @@
 # Metadata Reader
 
-A privacy-first web app to **extract** and **clean** metadata from AI-generated images. All processing runs locally in your browser — nothing is uploaded or sent over the internet.
+Open [Tools](http://localhost:3000/tools) to inspect and clean image metadata in your browser. Image processing stays on your device. The existing `/extract` and `/clean` links open the same workspace.
 
 ## Features
 
 ### Extract Metadata
 
-Upload an AI-generated image and instantly recover its hidden generation details:
+Open an image to see the details saved by the camera or generator.
 
 - Prompts and negative prompts
 - Model name, sampler, seed, CFG scale
@@ -15,12 +15,9 @@ Upload an AI-generated image and instantly recover its hidden generation details
 
 ### Clean Metadata
 
-Strip sensitive metadata from your images before sharing:
+Choose **Clean & Download** to save a copy. Switch between **Original** and **Cleaned copy** to inspect the actual files. Review any remaining fields before sharing.
 
-- Remove EXIF, GPS coordinates, camera info, timestamps, software tags
-- Batch processing — clean multiple images at once
-- Download individually or as a ZIP archive
-- Image quality is preserved
+Open multiple files to see a grid. Choose a thumbnail to inspect one image, then use **All images** to return to the batch. **Clean all** processes the remaining images. Download the results individually or as a ZIP archive.
 
 ### Supported formats
 
@@ -28,7 +25,7 @@ Strip sensitive metadata from your images before sharing:
 |--------|---------|-------|
 | PNG    | Yes     | Yes   |
 | JPEG   | Yes     | Yes   |
-| WebP   | Yes     | Yes (re-encoded) |
+| WebP   | Yes     | Yes   |
 
 ### Supported AI tools
 
@@ -45,7 +42,7 @@ Strip sensitive metadata from your images before sharing:
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router) + React 19 + TypeScript
 - **Styling:** Tailwind CSS 4, CSS Modules, Geist and Newsreader
 - **UI components:** Radix UI primitives, shadcn/ui
-- **Metadata parsing:** exifr, piexifjs, custom WebP RIFF parser
+- **Metadata parsing:** exifr, custom WebP RIFF parser
 - **Batch downloads:** JSZip
 - **Analytics:** PostHog, Vercel Analytics
 - **Deployment:** Vercel
@@ -93,16 +90,18 @@ npm start
 ```
 app/
   page.tsx              # Landing page
-  extract/              # Extract metadata feature
-  clean/                # Clean metadata feature
+  tools/                # Main workspace
+  extract/              # Inspection entry point
+  clean/                # Cleaning entry point
   layout.tsx            # Root layout (providers, fonts, analytics)
   seo-config.ts         # SEO configuration
   json-ld.tsx           # Structured data
   robots.ts / sitemap.ts
 
 components/
-  extract/              # Extract feature components
-  clean/                # Clean feature components
+  workspace.tsx         # Single image and batch views
+  extract/              # Inspection and version comparison
+  clean/                # Batch controls and image grid
   ui/                   # Shared UI components (shadcn)
   home/                 # Interactive examples and tool walkthrough
 
@@ -110,16 +109,17 @@ public/artwork/         # WebP examples with illustrative XMP settings
 data/examples.ts        # Home page labels for the sample images
 
 context/
-  image-context.tsx     # Single image state (extract)
-  clean-context.tsx     # Batch cleaning state
+  workspace-context.tsx # Selection, originals, cleaned copies and progress
   app-providers.tsx     # Combined providers
 
 lib/
   webp-parser.ts        # Custom WebP RIFF container parser
   clean-image.ts        # Metadata stripping logic
+  download.ts           # File names, individual downloads and ZIP archives
   types.ts              # TypeScript types
 
 hooks/
   use-file-upload.ts    # Drag-and-drop file upload hook
+  use-metadata.ts       # Read the selected original or cleaned copy
   use-example.ts        # Open the original WebP file in the reader
 ```

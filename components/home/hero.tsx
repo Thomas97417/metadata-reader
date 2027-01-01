@@ -1,10 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import {
+  ArrowUpTrayIcon,
   ArrowUpRightIcon,
   Bars3BottomLeftIcon,
   CubeIcon,
@@ -12,8 +11,8 @@ import {
   LockClosedIcon,
 } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/buttons/button";
-import { EraserIcon, ScanIcon } from "@/components/ui/tool-icons";
-import { useImageContext } from "@/context/image-context";
+import { ScanIcon } from "@/components/ui/tool-icons";
+import { useOpenImages } from "@/hooks/use-open-images";
 import { examples, type Example } from "@/data/examples";
 import { useExample } from "@/hooks/use-example";
 import { useFileUpload } from "@/hooks/use-file-upload";
@@ -50,13 +49,10 @@ function Annotations({ example }: { example: Example }) {
 export default function Hero() {
   const [example, setExample] = useState<Example>(examples[0]);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const router = useRouter();
-  const { openImage } = useImageContext();
+  const { openImages } = useOpenImages();
   const { inspectExample, loading, error: exampleError } = useExample();
-  const { isDragging, dropProps, error } = useFileUpload(([file]) => {
-    openImage(file);
-    router.push("/extract");
-  });
+  const { isDragging, dropProps, error, inputProps, openFileDialog } =
+    useFileUpload(openImages);
 
   function moveExample(step: number) {
     const index = (examples.indexOf(example) + step + examples.length) % examples.length;
@@ -78,17 +74,10 @@ export default function Hero() {
             metadata before sharing.
           </p>
           <div className={styles.actions}>
-            <Button asChild size="lg">
-              <Link href="/extract">
-                <ScanIcon />
-                Extract metadata
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/clean">
-                <EraserIcon />
-                Clean metadata
-              </Link>
+            <input {...inputProps} aria-label="Choose images to open" />
+            <Button size="lg" onClick={openFileDialog}>
+              <ArrowUpTrayIcon />
+              Open images
             </Button>
           </div>
           <p className={styles.privacy}>
@@ -184,7 +173,7 @@ export default function Hero() {
       {isDragging && (
         <div className="pointer-events-none absolute inset-3 z-10 grid place-content-center rounded-2xl border-2 border-dashed border-primary bg-background/85 text-center text-xl font-medium backdrop-blur-md">
           <ScanIcon className="mx-auto mb-4 size-10 text-primary" />
-          Drop an image to read its metadata
+          Drop images to inspect or clean
         </div>
       )}
     </section>

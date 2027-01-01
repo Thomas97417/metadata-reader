@@ -1,9 +1,5 @@
-import CleanUploader from "@/components/clean/clean-uploader";
+import Workspace from "@/components/workspace";
 
 export default function CleanPage() {
-  return (
-    <main className="shell">
-      <CleanUploader />
-    </main>
-  );
+  return <Workspace intent="clean" />;
 }

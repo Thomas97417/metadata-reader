@@ -17,13 +17,13 @@ const sections = [
     content: (
       <>
         <p>
-          Extract reads embedded details such as prompts and GPS coordinates in your
-          browser. Clean creates copies and ZIP archives on your device. Neither tool
-          uploads your files to a server for processing.
+          Metadata Reader reads embedded details such as prompts and GPS coordinates in your
+          browser. It creates cleaned copies and ZIP archives on your device. Your files
+          stay on your device during processing.
         </p>
         <p>
-          You can switch pages without losing your selection. Remove a file from each tool
-          where you opened it, or reload the tab to clear both tools. Files you download and
+          You can switch pages without losing your selection. Remove an image in Tools,
+          clear the batch, or reload the tab to clear your selection. Files you download and
           text you copy remain in your downloads or clipboard until you or your device clear
           them.
         </p>

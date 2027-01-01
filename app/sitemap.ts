@@ -12,6 +12,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: `${seoConfig.siteUrl}/tools`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
       url: `${seoConfig.siteUrl}/extract`,
       lastModified: now,
       changeFrequency: "monthly",

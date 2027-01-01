@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useOpenImages } from "@/hooks/use-open-images";
 import { ImageDropzone } from "@/components/ui/image-dropzone";
 import { ScanIcon, EraserIcon } from "@/components/ui/tool-icons";
-import { useImageContext } from "@/context/image-context";
-import { useCleanContext } from "@/context/clean-context";
 
 const tools = [
   { id: "extract", label: "Extract", icon: ScanIcon },
@@ -20,28 +18,21 @@ const steps = [
   {
     extract:
       "Read the embedded prompt, model, and generation settings, or explore the raw data.",
-    clean: "Remove location data, camera details, and AI prompts in your browser.",
+    clean: "Choose Clean & Download for one image, or Clean all for a batch.",
   },
   {
     extract: "Copy the details you want to use in your next project.",
-    clean: "Save individual copies or download a ZIP. Your originals stay untouched.",
+    clean: "Check the cleaned copy or download a ZIP. Your originals stay untouched.",
   },
 ];
 
 export default function Walkthrough() {
   const [tool, setTool] = useState<(typeof tools)[number]["id"]>("extract");
-  const { openImage } = useImageContext();
-  const { addFiles } = useCleanContext();
-  const router = useRouter();
-
-  function handleFiles(files: File[]) {
-    if (tool === "extract") openImage(files[0]);
-    else addFiles(files);
-    router.push(`/${tool}`);
-  }
+  const { openImages } = useOpenImages();
 
   return (
     <section
+      id="how-it-works"
       className="shell grid items-center gap-12 py-16 md:grid-cols-[1fr_1.15fr] lg:gap-[8%] lg:py-28"
       aria-labelledby="how"
     >
@@ -93,7 +84,7 @@ export default function Walkthrough() {
           ))}
         </ol>
       </div>
-      <ImageDropzone key={tool} multiple={tool === "clean"} onFiles={handleFiles} />
+      <ImageDropzone onFiles={openImages} />
     </section>
   );
 }

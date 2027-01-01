@@ -11,11 +11,8 @@ export default function Footer() {
           aria-label="Footer"
           className="grid grid-cols-3 gap-x-5 gap-y-4 text-sm text-muted-foreground min-[480px]:flex sm:order-last sm:col-span-2 sm:gap-x-7 lg:order-none xl:gap-x-8"
         >
-          <Link className="hover:text-foreground" href="/extract">
-            Extract
-          </Link>
-          <Link className="hover:text-foreground" href="/clean">
-            Clean
+          <Link className="hover:text-foreground" href="/tools">
+            Tools
           </Link>
           <Link className="hover:text-foreground" href="/faq">
             FAQ

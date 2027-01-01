@@ -10,7 +10,7 @@ const faqs = [
   {
     question: "What is Metadata Reader?",
     answer:
-      "It’s a free tool for inspecting and removing the information stored inside an image. Extract shows you the embedded data. Clean saves a separate copy for sharing.",
+      "Open an image in Tools to see its embedded data. Choose Clean & Download to save a separate copy, then switch between Original and Cleaned copy to compare what’s inside.",
   },
   {
     question: "Which AI tools are supported?",
@@ -22,12 +22,12 @@ const faqs = [
   {
     question: "Do you upload my images?",
     answer:
-      "Your browser reads and cleans the files on your device. You can move between the tools without losing your selection. Refreshing or closing the page clears it.",
+      "Your browser reads and cleans the files on your device. You can visit other pages on this site without losing your selection. Refreshing or closing the page clears it.",
   },
   {
     question: "Which file formats can I use?",
     answer:
-      "Both tools accept PNG, JPEG, and WebP files. Use the original export to find generation settings. Cleaning a WebP re-encodes the image, which can change its size and quality.",
+      "You can open PNG, JPEG, and WebP files. Use the original export to find generation settings. Cleaned copies keep the original file format.",
   },
   {
     question: "What does cleaning remove?",
@@ -38,7 +38,7 @@ const faqs = [
   {
     question: "Can I clean several images at once?",
     answer:
-      "Yes. Drop your images into Clean, choose a filename suffix, and select Clean all. Save files individually or download the whole batch as a ZIP archive.",
+      "Yes. Open several images in Tools to see them in a grid. Select an image to inspect it, or choose a filename suffix and select Clean all. Save copies individually or download the batch as a ZIP.",
   },
   {
     question: "Why are my LoRAs missing?",
@@ -55,7 +55,7 @@ const faqs = [
   {
     question: "Is there a usage limit?",
     answer:
-      "Both tools are free and require no account. Large batches depend on the memory available to your browser. Try a smaller batch if your device runs low.",
+      "You can inspect and clean images for free without an account. Large batches depend on the memory available to your browser. Try a smaller batch if your device runs low.",
   },
 ];
 

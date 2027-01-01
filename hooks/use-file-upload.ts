@@ -4,7 +4,6 @@ const formats = ["image/jpeg", "image/png", "image/webp"];
 
 export function useFileUpload(
   onFiles: (files: File[]) => void,
-  multiple = false,
   dropTarget: "element" | "page" = "element",
 ) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -14,10 +13,6 @@ export function useFileUpload(
 
   function select(files: FileList | null) {
     if (!files?.length) return;
-    if (!multiple && files.length > 1) {
-      setError("Choose one image at a time to read its metadata.");
-      return;
-    }
     const selected = Array.from(files);
     if (selected.some((file) => !formats.includes(file.type))) {
       setError("Choose a PNG, JPEG or WebP image.");
@@ -87,7 +82,7 @@ export function useFileUpload(
       type: "file",
       hidden: true,
       accept: formats.join(","),
-      multiple,
+      multiple: true,
       onChange(event: ChangeEvent<HTMLInputElement>) {
         select(event.currentTarget.files);
         event.currentTarget.value = "";

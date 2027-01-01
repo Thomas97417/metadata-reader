@@ -1,9 +1,5 @@
-import ImageDetails from "@/components/extract/image-details";
+import Workspace from "@/components/workspace";
 
 export default function ExtractPage() {
-  return (
-    <main className="shell">
-      <ImageDetails />
-    </main>
-  );
+  return <Workspace intent="extract" />;
 }

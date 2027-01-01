@@ -4,17 +4,17 @@ import { useState } from "react";
 import { ArrowDownTrayIcon, ArrowPathIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/buttons/button";
 import { EraserIcon } from "@/components/ui/tool-icons";
-import { useCleanContext } from "@/context/clean-context";
+import { useWorkspace } from "@/context/workspace-context";
+import FileSuffix from "./file-suffix";
 
 export default function CleanActionBar() {
-  const { cleanFiles, isProcessing, suffix, setSuffix, clearAll, processAll, downloadAll } =
-    useCleanContext();
+  const { images, isProcessing, clearAll, processAll, downloadAll } = useWorkspace();
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState("");
-  const done = cleanFiles.filter((file) => file.status === "done").length;
-  const total = cleanFiles.length;
+  const done = images.filter((file) => file.status === "done").length;
+  const total = images.length;
   const allDone = total === done;
-  const failed = cleanFiles.some((file) => file.status === "error");
+  const failed = images.some((file) => file.status === "error");
   const busy = isProcessing || downloading;
 
   async function saveAll() {
@@ -39,9 +39,7 @@ export default function CleanActionBar() {
       </div>
       <div className="flex flex-wrap items-center gap-3 p-3 text-sm sm:gap-5 sm:p-5">
         <p role="status" className="mr-auto font-medium">
-          {done || isProcessing
-            ? `${done} of ${total} cleaned`
-            : `${total} image${total === 1 ? "" : "s"}`}
+          {done || isProcessing ? `${done} of ${total} cleaned` : `${total} images`}
         </p>
         <Button
           type="button"
@@ -54,17 +52,9 @@ export default function CleanActionBar() {
           <TrashIcon />
           Clear all
         </Button>
-        <label className="flex w-full items-center gap-3 text-xs font-medium text-muted-foreground sm:order-1 sm:w-auto">
-          File suffix
-          <input
-            id="suffix-input"
-            className="h-10 min-w-0 flex-1 rounded-xl border bg-background px-3 font-mono text-sm text-foreground sm:w-27"
-            value={suffix}
-            disabled={busy}
-            onChange={(event) => setSuffix(event.target.value)}
-            placeholder="_clean"
-          />
-        </label>
+        <div className="w-full sm:order-1 sm:w-auto">
+          <FileSuffix disabled={busy} />
+        </div>
         <Button
           type="button"
           onClick={allDone ? saveAll : processAll}
@@ -79,12 +69,12 @@ export default function CleanActionBar() {
           ) : allDone ? (
             <>
               <ArrowDownTrayIcon />
-              {total > 1 ? "Download ZIP" : "Download image"}
+              Download ZIP
             </>
           ) : (
             <>
               <EraserIcon />
-              {failed ? "Retry" : total > 1 ? "Clean all" : "Clean image"}
+              {failed ? "Retry" : "Clean all"}
             </>
           )}
         </Button>

@@ -36,9 +36,10 @@ const sections = [
     title: "Interpreting results",
     content: (
       <p>
-        Extract reads information saved in a file. That information can be incomplete,
-        edited, or missing. A model name or prompt alone cannot establish who created an
-        image or how it was made. The settings in our example images are illustrative.
+        Metadata Reader reads information saved in a file. That information can be
+        incomplete, edited, or missing. A model name or prompt alone cannot establish who
+        created an image or how it was made. The settings in our example images are
+        illustrative.
       </p>
     ),
   },
@@ -47,13 +48,13 @@ const sections = [
     content: (
       <>
         <p>
-          Clean creates a separate copy. It can miss unfamiliar metadata, and it leaves
+          Cleaning creates a separate copy. It can miss unfamiliar metadata, and it leaves
           visible details like faces, street signs, and watermarks in place. The filename
           itself may also reveal information.
         </p>
         <p>
-          Keep your original and check the downloaded copy before sharing. Cleaning
-          re-encodes WebP files, which can affect image quality and file size.
+          Keep your original and check the downloaded copy before sharing. WebP copies
+          retain the image data and any embedded color profile.
         </p>
       </>
     ),

@@ -45,7 +45,6 @@
 
 .actions {
   display: flex;
-  gap: 0.875rem;
   margin-block: 2rem 1.3rem;
 }
 
@@ -369,9 +368,8 @@
   }
   .actions {
     margin-top: 1.6rem;
-    gap: 0.6rem;
   }
-  .actions a {
+  .actions button {
     font-size: 0.94rem;
     padding-inline: 1.25rem;
     height: 3.1rem;
@@ -396,7 +394,7 @@
   .art {
     object-position: 64% top;
   }
-  .actions a {
+  .actions button {
     padding-inline: 1rem;
     font-size: 0.875rem;
     gap: 0.45rem;
@@ -523,7 +521,7 @@
   .title {
     font-size: 12.6vw;
   }
-  .actions a {
+  .actions button {
     padding-inline: 0;
     height: 3rem;
     font-size: clamp(0.77rem, 3.5vw, 0.97rem);
@@ -555,9 +553,6 @@
   }
   .controls {
     gap: 0.87rem;
-  }
-  .actions a svg {
-    display: none;
   }
   .model {
     right: auto;
