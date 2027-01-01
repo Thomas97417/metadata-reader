@@ -36,13 +36,14 @@ Strip sensitive metadata from your images before sharing:
 |------|--------|
 | ComfyUI | Supported |
 | AUTOMATIC1111 (Stable Diffusion WebUI) | Supported |
+| NovelAI | Supported |
 | Midjourney | Coming soon |
 | Nano Banana (Google) | Coming soon |
 
 ## Tech Stack
 
 - **Framework:** [Next.js 16](https://nextjs.org/) (App Router) + React 19 + TypeScript
-- **Styling:** Tailwind CSS 4, Framer Motion
+- **Styling:** Tailwind CSS 4, CSS Modules, Geist and Newsreader
 - **UI components:** Radix UI primitives, shadcn/ui
 - **Metadata parsing:** exifr, piexifjs, custom WebP RIFF parser
 - **Batch downloads:** JSZip
@@ -103,7 +104,10 @@ components/
   extract/              # Extract feature components
   clean/                # Clean feature components
   ui/                   # Shared UI components (shadcn)
-  illustrations/        # SVG illustrations
+  home/                 # Interactive examples and tool walkthrough
+
+public/artwork/         # WebP examples with illustrative XMP settings
+data/examples.ts        # Home page labels for the sample images
 
 context/
   image-context.tsx     # Single image state (extract)
@@ -114,8 +118,8 @@ lib/
   webp-parser.ts        # Custom WebP RIFF container parser
   clean-image.ts        # Metadata stripping logic
   types.ts              # TypeScript types
-  constants.ts          # App constants
 
 hooks/
   use-file-upload.ts    # Drag-and-drop file upload hook
+  use-example.ts        # Open the original WebP file in the reader
 ```

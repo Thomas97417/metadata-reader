@@ -1,191 +1,64 @@
 "use client";
 
+import { PlusIcon } from "@heroicons/react/24/outline";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import { useCleanContext } from "@/context/clean-context";
-import { AnimatePresence, motion } from "framer-motion";
-import { ExclamationCircleIcon } from "@heroicons/react/24/outline";
-import { useCallback, useRef } from "react";
-import CleanDropzone from "./clean-dropzone";
+import { ToolStart } from "@/components/ui/tool-start";
+import { cn } from "@/lib/utils";
 import CleanImageCard from "./clean-image-card";
-import CleanAddCard from "./clean-add-card";
 import CleanActionBar from "./clean-action-bar";
 
 export default function CleanUploader() {
-  const {
-    cleanFiles,
-    isProcessing,
-    suffix,
-    setSuffix,
+  const { cleanFiles, addFiles, isProcessing } = useCleanContext();
+  const { dropProps, inputProps, openFileDialog, isDragging, error } = useFileUpload(
     addFiles,
-    removeFile,
-    clearAll,
-    processAll,
-    downloadFile,
-    downloadAll,
-  } = useCleanContext();
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [
-    { isDragging, errors },
-    {
-      handleDragEnter,
-      handleDragLeave,
-      handleDragOver,
-      handleDrop: originalHandleDrop,
-      getInputProps: originalGetInputProps,
-    },
-  ] = useFileUpload({
-    accept: "image/*",
-    multiple: true,
-  });
-
-  const openFileDialog = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-
-  // Intercept file upload to add to our own state
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const droppedFiles = e.dataTransfer?.files;
-      if (!droppedFiles?.length) return;
-      addFiles(droppedFiles);
-      // Still call original to clear dragging state
-      originalHandleDrop(e);
-    },
-    [originalHandleDrop, addFiles],
+    true,
   );
 
-  const getInputProps = useCallback(() => {
-    const { ref, ...props } = originalGetInputProps() as ReturnType<
-      typeof originalGetInputProps
-    > & { ref?: unknown };
-    return {
-      ...props,
-      ref: fileInputRef,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (files?.length) {
-          addFiles(files);
-        }
-        e.target.value = "";
-      },
-    };
-  }, [originalGetInputProps, addFiles]);
-
-  const completedCount = cleanFiles.filter((f) => f.status === "done").length;
-  const totalCount = cleanFiles.length;
-  const hasFiles = totalCount > 0;
-  const allDone = hasFiles && cleanFiles.every((f) => f.status === "done");
-  const hasQueued = cleanFiles.some(
-    (f) => f.status === "queued" || f.status === "error",
-  );
-
-  const truncateName = (name: string, max: number = 20) => {
-    if (name.length <= max) return name;
-    const dotIndex = name.lastIndexOf(".");
-    if (dotIndex === -1) return name.slice(0, max - 4) + "...";
-    const ext = name.slice(dotIndex);
-    const baseName = name.slice(0, dotIndex);
-    const tailLen = 4;
-    const availStart = max - ext.length - tailLen - 4; // 4 for "..."
-    if (availStart <= 0) return "..." + baseName.slice(-tailLen) + ext;
-    return (
-      baseName.slice(0, availStart) + "..." + baseName.slice(-tailLen) + ext
-    );
-  };
+  if (!cleanFiles.length) {
+    return <ToolStart tool="clean" onFiles={addFiles} />;
+  }
 
   return (
-    <div
-      className={`flex flex-col gap-6 ${!hasFiles ? "items-center justify-center min-h-[calc(100vh-12rem)]" : ""}`}
-    >
-      {/* Single hidden file input — kept outside conditional blocks to avoid ref loss */}
-      <input
-        {...getInputProps()}
-        className="sr-only"
-        aria-label="Upload files"
-      />
-
-      {!hasFiles && (
-        <CleanDropzone
-          isDragging={isDragging}
-          onDragEnter={handleDragEnter}
-          onDragLeave={handleDragLeave}
-          onDragOver={handleDragOver}
-          onDrop={handleDrop}
-          onBrowse={openFileDialog}
-        />
+    <div className="space-y-7 py-9 md:py-14">
+      <div>
+        <h1 className="display text-[clamp(2.2rem,4vw,3.8rem)]">
+          Clean <em>metadata.</em>
+        </h1>
+        <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+          Download clean copies while keeping your originals intact.
+        </p>
+      </div>
+      <input {...inputProps} aria-label="Select more images" />
+      {error && (
+        <p className="text-sm text-destructive" role="alert">
+          {error}
+        </p>
       )}
-
-      {/* Error display */}
-      <AnimatePresence>
-        {errors.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="text-destructive flex items-center gap-1.5 text-sm bg-destructive/10 p-3 rounded-lg border border-destructive/20"
-            role="alert"
-          >
-            <ExclamationCircleIcon className="size-4 shrink-0" />
-            <span>{errors[0]}</span>
-          </motion.div>
+      <div
+        {...dropProps}
+        className={cn(
+          "grid grid-cols-2 gap-3 rounded-2xl transition-shadow sm:grid-cols-3 sm:gap-5 lg:grid-cols-4",
+          isDragging && "ring-2 ring-primary ring-offset-4 ring-offset-background",
         )}
-      </AnimatePresence>
-
-      {/* Image Grid */}
-      <AnimatePresence>
-        {hasFiles && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="space-y-4"
-          >
-            <div
-              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"
-              onDragEnter={handleDragEnter}
-              onDragLeave={handleDragLeave}
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-            >
-              {cleanFiles.map((file, index) => (
-                <CleanImageCard
-                  key={file.id}
-                  file={file}
-                  index={index}
-                  isProcessing={isProcessing}
-                  onRemove={removeFile}
-                  onDownload={downloadFile}
-                  truncateName={truncateName}
-                />
-              ))}
-              <CleanAddCard
-                isDragging={isDragging}
-                animationDelay={cleanFiles.length * 0.05}
-                onBrowse={openFileDialog}
-              />
-            </div>
-
-            <div className="sticky bottom-4 z-50">
-              <CleanActionBar
-                totalCount={totalCount}
-                completedCount={completedCount}
-                allDone={allDone}
-                hasQueued={hasQueued}
-                isProcessing={isProcessing}
-                suffix={suffix}
-                onSuffixChange={setSuffix}
-                onClearAll={clearAll}
-                onProcessAll={processAll}
-                onDownloadAll={downloadAll}
-              />
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      >
+        {cleanFiles.map((item) => (
+          <CleanImageCard key={item.id} item={item} />
+        ))}
+        <button
+          type="button"
+          className="group flex min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-input bg-card/60 px-3 py-8 text-sm font-medium transition-colors hover:border-primary hover:bg-card disabled:opacity-50"
+          disabled={isProcessing}
+          onClick={openFileDialog}
+        >
+          <PlusIcon className="mb-1 size-10 rounded-full bg-muted p-2.5 transition-colors group-hover:text-primary" />
+          Add images
+          <span className="text-xs font-normal text-muted-foreground">
+            {isDragging ? "Drop here" : "Drop or browse"}
+          </span>
+        </button>
+      </div>
+      <CleanActionBar />
     </div>
   );
 }

@@ -1,151 +1,99 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-  ArrowDownTrayIcon,
-  ArrowPathIcon,
-  ArchiveBoxXMarkIcon,
-  TrashIcon,
-} from "@heroicons/react/24/outline";
+import { useState } from "react";
+import { ArrowDownTrayIcon, ArrowPathIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Button } from "@/components/ui/buttons/button";
+import { EraserIcon } from "@/components/ui/tool-icons";
+import { useCleanContext } from "@/context/clean-context";
 
-interface CleanActionBarProps {
-  totalCount: number;
-  completedCount: number;
-  allDone: boolean;
-  hasQueued: boolean;
-  isProcessing: boolean;
-  suffix: string;
-  onSuffixChange: (value: string) => void;
-  onClearAll: () => void;
-  onProcessAll: () => void;
-  onDownloadAll: () => void;
-}
+export default function CleanActionBar() {
+  const { cleanFiles, isProcessing, suffix, setSuffix, clearAll, processAll, downloadAll } =
+    useCleanContext();
+  const [downloading, setDownloading] = useState(false);
+  const [error, setError] = useState("");
+  const done = cleanFiles.filter((file) => file.status === "done").length;
+  const total = cleanFiles.length;
+  const allDone = total === done;
+  const failed = cleanFiles.some((file) => file.status === "error");
+  const busy = isProcessing || downloading;
 
-export default function CleanActionBar({
-  totalCount,
-  completedCount,
-  allDone,
-  hasQueued,
-  isProcessing,
-  suffix,
-  onSuffixChange,
-  onClearAll,
-  onProcessAll,
-  onDownloadAll,
-}: CleanActionBarProps) {
+  async function saveAll() {
+    setError("");
+    setDownloading(true);
+    try {
+      await downloadAll();
+    } catch {
+      setError("Couldn’t create the archive. Save each image separately.");
+    } finally {
+      setDownloading(false);
+    }
+  }
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl bg-card border border-border overflow-hidden"
-    >
-      {/* Progress bar — thin stripe at top of card */}
-      <div className="h-1 w-full bg-muted/30">
-        <motion.div
-          className={`h-full ${allDone ? "bg-green-500" : "bg-gradient-to-r from-green-500 to-green-500/60"}`}
-          initial={{ width: 0 }}
-          animate={{
-            width: `${totalCount > 0 ? (completedCount / totalCount) * 100 : 0}%`,
-          }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+    <div className="panel sticky bottom-3 z-10 overflow-hidden bg-card/95 shadow-[0_6px_40px_#26201b10] backdrop-blur-lg md:bottom-5">
+      <div className="h-1 bg-muted">
+        <div
+          className="h-full bg-success transition-[width]"
+          style={{ width: `${(100 * done) / total}%` }}
         />
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        {/* Left: status */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-sm">
-            <span className="font-medium">
-              {totalCount} image{totalCount !== 1 ? "s" : ""}
-            </span>
-            {completedCount > 0 && (
-              <span
-                className={`text-xs px-1.5 py-0.5 rounded-full font-medium ${allDone ? "bg-red-400/15 text-red-400" : "bg-red-400/10 text-red-400"}`}
-              >
-                {allDone
-                  ? "All cleaned"
-                  : `${completedCount}/${totalCount}`}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Right: controls */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center h-8 rounded-lg bg-muted/50 overflow-hidden">
-            <span className="text-xs text-muted-foreground px-2.5 whitespace-nowrap select-none">
-              Suffix
-            </span>
-            <input
-              id="suffix-input"
-              value={suffix}
-              onChange={(e) => onSuffixChange(e.target.value)}
-              placeholder="_clean"
-              className="h-full w-24 text-xs bg-background/80 px-2 border-l border-border outline-none"
-            />
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onClearAll}
-            disabled={isProcessing}
-            className="gap-1.5 hover:cursor-pointer text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-          >
-            <TrashIcon className="size-3.5" />
-            Clear all
-          </Button>
-
-          {allDone ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{
-                type: "spring",
-                stiffness: 400,
-                damping: 20,
-              }}
-            >
-              <Button
-                size="sm"
-                onClick={onDownloadAll}
-                className="gap-1.5 hover:cursor-pointer bg-green-600 hover:bg-green-700 text-white"
-              >
-                <ArrowDownTrayIcon className="size-4" />
-                Download all
-              </Button>
-            </motion.div>
+      <div className="flex flex-wrap items-center gap-3 p-3 text-sm sm:gap-5 sm:p-5">
+        <p role="status" className="mr-auto font-medium">
+          {done || isProcessing
+            ? `${done} of ${total} cleaned`
+            : `${total} image${total === 1 ? "" : "s"}`}
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={clearAll}
+          disabled={busy}
+          className="px-2 text-muted-foreground hover:text-destructive sm:order-2"
+        >
+          <TrashIcon />
+          Clear all
+        </Button>
+        <label className="flex w-full items-center gap-3 text-xs font-medium text-muted-foreground sm:order-1 sm:w-auto">
+          File suffix
+          <input
+            id="suffix-input"
+            className="h-10 min-w-0 flex-1 rounded-xl border bg-background px-3 font-mono text-sm text-foreground sm:w-27"
+            value={suffix}
+            disabled={busy}
+            onChange={(event) => setSuffix(event.target.value)}
+            placeholder="_clean"
+          />
+        </label>
+        <Button
+          type="button"
+          onClick={allDone ? saveAll : processAll}
+          disabled={busy}
+          className="w-full sm:order-3 sm:w-auto"
+        >
+          {busy ? (
+            <>
+              <ArrowPathIcon className="animate-spin" />
+              {downloading ? "Preparing…" : "Cleaning…"}
+            </>
+          ) : allDone ? (
+            <>
+              <ArrowDownTrayIcon />
+              {total > 1 ? "Download ZIP" : "Download image"}
+            </>
           ) : (
-            <Button
-              size="sm"
-              onClick={onProcessAll}
-              disabled={isProcessing || !hasQueued}
-              className="gap-1.5 hover:cursor-pointer"
-            >
-              {isProcessing ? (
-                <>
-                  <motion.div
-                    animate={{ rotate: 360 }}
-                    transition={{
-                      duration: 1,
-                      repeat: Infinity,
-                      ease: "linear",
-                    }}
-                  >
-                    <ArrowPathIcon className="size-4" />
-                  </motion.div>
-                  Cleaning...
-                </>
-              ) : (
-                <>
-                  <ArchiveBoxXMarkIcon className="size-4" />
-                  Clean all
-                </>
-              )}
-            </Button>
+            <>
+              <EraserIcon />
+              {failed ? "Retry" : total > 1 ? "Clean all" : "Clean image"}
+            </>
           )}
-        </div>
+        </Button>
       </div>
-    </motion.div>
+      {(failed || error) && !busy && (
+        <p role="alert" className="px-5 pb-4 text-sm text-destructive">
+          {error || "Some files couldn’t be cleaned. Retry or remove the failed images."}
+        </p>
+      )}
+    </div>
   );
 }

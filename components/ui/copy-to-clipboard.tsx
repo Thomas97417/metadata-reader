@@ -1,87 +1,61 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { CheckIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { useState } from "react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./tooltip";
+  CheckIcon,
+  ClipboardDocumentIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
 
-type CopyToClipboardProps = {
-  parametersSections: string;
-  copied: boolean;
-  setCopied: (copied: boolean) => void;
-  text: string;
-};
+export default function CopyToClipboard({
+  value,
+  label,
+  showLabel = false,
+}: {
+  value: string;
+  label: string;
+  showLabel?: boolean;
+}) {
+  const [status, setStatus] = useState<"copied" | "failed" | null>(null);
+  const feedback =
+    status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : label;
+  const Icon =
+    status === "copied"
+      ? CheckIcon
+      : status === "failed"
+        ? ExclamationCircleIcon
+        : ClipboardDocumentIcon;
 
-const iconVariants = {
-  initial: { scale: 0.5, opacity: 0 },
-  animate: { scale: 1, opacity: 1 },
-  exit: { scale: 0.5, opacity: 0 },
-};
-
-const CopyToClipboard = ({
-  parametersSections,
-  copied,
-  setCopied,
-  text,
-}: CopyToClipboardProps) => {
-  const copyToClipboard = async () => {
-    if (parametersSections !== "") {
-      try {
-        await navigator.clipboard.writeText(parametersSections);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
-        console.error("Error when copying to clipboard", err);
-      }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
     }
-  };
+    setTimeout(() => setStatus(null), 1800);
+  }
 
   return (
-    <TooltipProvider>
+    <TooltipProvider delayDuration={300}>
       <Tooltip>
         <TooltipTrigger asChild>
           <button
-            onClick={copyToClipboard}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors hover:cursor-pointer"
-            disabled={copied}
+            type="button"
+            aria-label={feedback}
+            onClick={copy}
+            disabled={!value || !!status}
+            className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:text-primary"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              {copied ? (
-                <motion.span
-                  key="check"
-                  variants={iconVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={{ duration: 0.15 }}
-                >
-                  <CheckIcon className="w-4 h-4 text-primary" />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="copy"
-                  variants={iconVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={{ duration: 0.15 }}
-                >
-                  <ClipboardDocumentIcon className="w-4 h-4" />
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <Icon className="size-[1.1rem]" />
+            <span className={showLabel ? "hidden sm:inline" : "sr-only"} aria-live="polite">
+              {feedback}
+            </span>
           </button>
         </TooltipTrigger>
-        <TooltipContent side="bottom" className="text-xs">
-          <p>{text}</p>
-        </TooltipContent>
+        <TooltipContent>{feedback}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
-};
-
-export default CopyToClipboard;
+}

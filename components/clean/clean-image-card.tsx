@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownTrayIcon,
   ArrowPathIcon,
@@ -9,163 +8,67 @@ import {
   ExclamationCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import type { CleanableFile } from "@/context/clean-context";
+import { type CleanableFile, useCleanContext } from "@/context/clean-context";
+import { fileSize } from "@/lib/utils";
+import { Button } from "@/components/ui/buttons/button";
 
-interface CleanImageCardProps {
-  file: CleanableFile;
-  index: number;
-  isProcessing: boolean;
-  onRemove: (id: string) => void;
-  onDownload: (file: CleanableFile) => void;
-  truncateName: (name: string, max?: number) => string;
-}
+const states = {
+  queued: { icon: ClockIcon, label: "Ready", color: "text-muted-foreground" },
+  processing: { icon: ArrowPathIcon, label: "Cleaning", color: "text-primary" },
+  done: { icon: CheckCircleIcon, label: "Cleaned", color: "text-success" },
+  error: { icon: ExclamationCircleIcon, label: "Failed", color: "text-destructive" },
+};
 
-export default function CleanImageCard({
-  file,
-  index,
-  isProcessing,
-  onRemove,
-  onDownload,
-  truncateName,
-}: CleanImageCardProps) {
+export default function CleanImageCard({ item }: { item: CleanableFile }) {
+  const { isProcessing, removeFile, downloadFile } = useCleanContext();
+  const { file, preview, status } = item;
+  const { icon: Icon, label, color } = states[status];
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.3, delay: index * 0.05 }}
-      className={`group relative rounded-xl border overflow-hidden bg-card transition-colors ${
-        file.status === "done"
-          ? "border-border"
-          : file.status === "error"
-            ? "border-destructive/30"
-            : file.status === "processing"
-              ? "border-red-400/40"
-              : "border-border"
-      }`}
-    >
-      {/* Thumbnail */}
-      <div className="aspect-square relative overflow-hidden">
+    <article className="panel min-w-0 overflow-hidden rounded-2xl">
+      <div className="relative aspect-[4/3] bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={file.preview}
-          alt={file.file.name}
-          className="h-full w-full object-cover"
+          src={preview}
+          alt={file.name}
+          className="absolute inset-0 size-full object-cover"
         />
-
-        {/* Status overlay */}
-        <AnimatePresence mode="wait">
-          {file.status === "processing" && (
-            <motion.div
-              key="processing"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center"
-            >
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{
-                  duration: 1,
-                  repeat: Infinity,
-                  ease: "linear",
-                }}
-                className="p-2.5 rounded-full bg-white/15 backdrop-blur-sm"
-              >
-                <ArrowPathIcon className="size-6 text-white" />
-              </motion.div>
-            </motion.div>
-          )}
-          {file.status === "done" && (
-            <motion.div
-              key="done"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 flex items-center justify-center"
-            >
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 400,
-                  damping: 15,
-                }}
-                className="p-2 rounded-full bg-green-500/20 backdrop-blur-sm"
-              >
-                <CheckCircleIcon className="size-8 text-green-400" />
-              </motion.div>
-            </motion.div>
-          )}
-          {file.status === "error" && (
-            <motion.div
-              key="error"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center"
-            >
-              <div className="p-2 rounded-full bg-red-500/20 backdrop-blur-sm">
-                <ExclamationCircleIcon className="size-8 text-red-400" />
-              </div>
-            </motion.div>
-          )}
-          {file.status === "queued" && (
-            <motion.div
-              key="queued"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.8 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-            >
-              <div className="p-2 rounded-full bg-white/10 backdrop-blur-sm">
-                <ClockIcon className="size-8 text-white/70" />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Remove button — hidden by default, revealed on hover */}
-        {!isProcessing && (
-          <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove(file.id);
-            }}
-            className="absolute top-1.5 right-1.5 z-10 flex size-6 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white/80 opacity-0 group-hover:opacity-100 transition-all backdrop-blur-sm hover:bg-black/70 hover:text-white"
-            aria-label="Remove image"
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => removeFile(item.id)}
+          disabled={isProcessing}
+          className="absolute top-2 right-2 size-8 border border-white/40 bg-black/55 text-white backdrop-blur-md hover:bg-black/80"
+          aria-label={`Remove ${file.name}`}
+        >
+          <XMarkIcon />
+        </Button>
+        {status === "done" && (
+          <Button
+            size="sm"
+            variant="ink"
+            className="absolute right-2 bottom-2 h-8 gap-1.5 px-3 text-xs shadow-md"
+            onClick={() => downloadFile(item)}
+            aria-label={`Save ${file.name}`}
           >
-            <XMarkIcon className="size-3" />
-          </motion.button>
-        )}
-
-        {/* Individual download button */}
-        {file.status === "done" && (
-          <motion.button
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onDownload(file);
-            }}
-            className="absolute bottom-1.5 right-1.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/90 backdrop-blur-sm shadow-lg shadow-black/20 hover:bg-green-500 transition-colors"
-            aria-label="Download cleaned image"
-          >
-            <ArrowDownTrayIcon className="size-3 text-white" />
-            <span className="text-[10px] font-medium text-white">Save</span>
-          </motion.button>
+            <ArrowDownTrayIcon /> Save
+          </Button>
         )}
       </div>
-
-      {/* Filename */}
-      <div className="px-2.5 py-2 flex items-center gap-1.5">
-        <span className="text-xs text-muted-foreground truncate">
-          {truncateName(file.file.name)}
-        </span>
+      <div className="space-y-1.5 p-3 sm:p-4">
+        <p className="truncate text-sm font-medium tracking-tight" title={file.name}>
+          {file.name}
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs">
+          <span className={`flex items-center gap-1 ${color}`}>
+            <Icon className={`size-3.5 ${status === "processing" ? "animate-spin" : ""}`} />
+            {label}
+          </span>
+          <span className="text-muted-foreground">
+            {fileSize(item.cleanedBlob?.size ?? file.size)}
+          </span>
+        </div>
       </div>
-    </motion.div>
+    </article>
   );
 }

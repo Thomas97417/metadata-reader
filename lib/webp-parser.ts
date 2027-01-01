@@ -164,7 +164,7 @@ function parseXmpString(xmp: string): Record<string, any> {
   for (const { regex, key } of attrPatterns) {
     const match = xmp.match(regex);
     if (match?.[1]) {
-      result[key] = match[1];
+      result[key] = match[1].replace(/&#(?:10|xA);/gi, "\n");
     }
   }
 

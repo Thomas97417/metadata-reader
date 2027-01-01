@@ -1,15 +1,6 @@
 "use client";
 
-import { cleanImage } from "@/lib/clean-image";
-import JSZip from "jszip";
-import {
-  createContext,
-  ReactNode,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-} from "react";
+import { createContext, ReactNode, useCallback, useContext, useRef, useState } from "react";
 
 export type FileStatus = "queued" | "processing" | "done" | "error";
 
@@ -27,7 +18,7 @@ interface CleanContextType {
   isProcessing: boolean;
   suffix: string;
   setSuffix: (value: string) => void;
-  addFiles: (fileList: FileList) => void;
+  addFiles: (files: File[]) => void;
   removeFile: (id: string) => void;
   clearAll: () => void;
   processAll: () => Promise<void>;
@@ -43,17 +34,15 @@ export const CleanContextProvider = ({ children }: { children: ReactNode }) => {
   const [suffix, setSuffix] = useState("_clean");
   const processingRef = useRef(false);
 
-  const addFiles = useCallback((fileList: FileList) => {
-    const newFiles: CleanableFile[] = Array.from(fileList)
-      .filter((f) => f.type.startsWith("image/"))
-      .map((file) => ({
-        id: Math.random().toString(36).slice(2),
-        file,
-        preview: URL.createObjectURL(file),
-        status: "queued" as const,
-        cleanedBlob: null,
-        error: null,
-      }));
+  const addFiles = useCallback((files: File[]) => {
+    const newFiles: CleanableFile[] = files.map((file) => ({
+      id: Math.random().toString(36).slice(2),
+      file,
+      preview: URL.createObjectURL(file),
+      status: "queued" as const,
+      cleanedBlob: null,
+      error: null,
+    }));
     setCleanFiles((prev) => [...prev, ...newFiles]);
   }, []);
 
@@ -83,18 +72,15 @@ export const CleanContextProvider = ({ children }: { children: ReactNode }) => {
 
     for (const file of filesToProcess) {
       setCleanFiles((prev) =>
-        prev.map((f) =>
-          f.id === file.id ? { ...f, status: "processing" as const } : f,
-        ),
+        prev.map((f) => (f.id === file.id ? { ...f, status: "processing" as const } : f)),
       );
 
       try {
+        const { cleanImage } = await import("@/lib/clean-image");
         const blob = await cleanImage(file.file);
         setCleanFiles((prev) =>
           prev.map((f) =>
-            f.id === file.id
-              ? { ...f, status: "done" as const, cleanedBlob: blob }
-              : f,
+            f.id === file.id ? { ...f, status: "done" as const, cleanedBlob: blob } : f,
           ),
         );
       } catch {
@@ -140,12 +126,17 @@ export const CleanContextProvider = ({ children }: { children: ReactNode }) => {
       downloadFile(doneFiles[0]);
       return;
     }
+    const { default: JSZip } = await import("jszip");
     const zip = new JSZip();
     doneFiles.forEach((file) => {
       if (!file.cleanedBlob) return;
       const ext = file.file.name.split(".").pop() || "jpg";
       const baseName = file.file.name.replace(/\.[^.]+$/, "");
-      zip.file(`${baseName}${suffix}.${ext}`, file.cleanedBlob);
+      const name = `${baseName}${suffix}`;
+      let filename = `${name}.${ext}`;
+      let index = 2;
+      while (zip.file(filename)) filename = `${name} (${index++}).${ext}`;
+      zip.file(filename, file.cleanedBlob);
     });
     const blob = await zip.generateAsync({ type: "blob" });
     const url = URL.createObjectURL(blob);

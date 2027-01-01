@@ -1,20 +1,35 @@
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { Button } from "@/components/ui/buttons/button";
 
 export default function NotFound() {
   return (
-    <main className="flex-1 bg-background flex flex-col items-center justify-center px-4">
-      <h1 className="font-bold tracking-tighter text-6xl sm:text-7xl bg-clip-text text-transparent bg-gradient-to-b from-foreground to-foreground/50 mb-4">
-        404
-      </h1>
-      <p className="text-lg text-muted-foreground mb-8">
-        This page could not be found.
-      </p>
-      <Link
-        href="/"
-        className="text-sm font-medium text-primary hover:text-primary/80 transition-colors"
-      >
-        Back to home
-      </Link>
+    <main className="shell grid min-h-[calc(100svh-14rem)] items-center gap-10 py-12 md:grid-cols-2">
+      <div>
+        <p className="eyebrow mb-6">Error 404</p>
+        <h1 className="display">
+          Page <em>not found.</em>
+        </h1>
+        <p className="mt-4 mb-8 text-muted-foreground">
+          This page may have moved or the link may be incorrect.
+        </p>
+        <Button asChild variant="ink">
+          <Link href="/">
+            <ArrowLeftIcon />
+            Back to home
+          </Link>
+        </Button>
+      </div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+        <Image
+          src="/artwork/orbit.webp"
+          fill
+          unoptimized
+          className="object-cover object-right"
+          alt="An astronaut exploring a distant planet"
+        />
+      </div>
     </main>
   );
 }
