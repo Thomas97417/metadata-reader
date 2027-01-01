@@ -18,31 +18,27 @@ import { useExample } from "@/hooks/use-example";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import styles from "./hero.module.css";
 
+const annotations = [
+  { field: "model", label: "Model", Icon: CubeIcon },
+  { field: "prompt", label: "Prompt", Icon: Bars3BottomLeftIcon },
+  { field: "seed", label: "Seed", Icon: HashtagIcon },
+] as const;
+
 function Annotations({ example }: { example: Example }) {
   return (
-    <dl className={styles.annotations} aria-label="Sample metadata">
-      <div className={styles.model}>
-        <dt>
-          <CubeIcon />
-          Model
-        </dt>
-        <dd>{example.model}</dd>
-      </div>
-      <div className={styles.prompt}>
-        <dt>
-          <Bars3BottomLeftIcon />
-          Prompt
-        </dt>
-        <dd>{example.prompt}</dd>
-      </div>
-      <div className={styles.seed}>
-        <dt>
-          <HashtagIcon />
-          Seed
-        </dt>
-        <dd>{example.seed}</dd>
-      </div>
-    </dl>
+    <div className={styles.annotations} role="group" aria-label="Sample metadata">
+      {annotations.map(({ field, label, Icon }) => (
+        <div className={styles[field]} key={field}>
+          <dl>
+            <dt>
+              <Icon />
+              {label}
+            </dt>
+            <dd>{example[field]}</dd>
+          </dl>
+        </div>
+      ))}
+    </div>
   );
 }
 

@@ -98,11 +98,14 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  animation: reveal 400ms ease-out;
 }
 
+/* Keep the point and its connector fixed while the label opens. */
 .annotations > div {
   position: absolute;
+}
+
+.annotations dl {
   background: rgb(255 253 248 / 87%);
   border: 1px solid rgb(255 255 255 / 90%);
   border-radius: 0.9rem;
@@ -138,18 +141,24 @@
 }
 
 .model {
+  --delay: 100ms;
+  --point: 100% 100%;
   top: 13.5%;
   right: 40.5%;
   min-width: 8.6rem;
 }
 
 .seed {
+  --delay: 480ms;
+  --point: 0% 0%;
   left: 83%;
   top: 63.5%;
   min-width: 8.6rem;
 }
 
 .prompt {
+  --delay: 290ms;
+  --point: 100% 0%;
   right: 37%;
   top: 61%;
   width: clamp(12rem, 16.8vw, 16.5rem);
@@ -190,7 +199,7 @@
 .annotations > div::after {
   width: 0.7rem;
   height: 0.7rem;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   background: #fa532b;
   border-radius: 50%;
   border: 2px solid white;
@@ -338,7 +347,7 @@
 :global(.dark) .privacy {
   color: #e3e1da;
 }
-:global(.dark) .annotations > div {
+:global(.dark) .annotations dl {
   background: #1b1b19d9;
   border-color: #ffffff40;
 }
@@ -346,10 +355,50 @@
   color: #d3cfc6;
 }
 
-@keyframes reveal {
+@media (prefers-reduced-motion: no-preference) {
+  .annotations > div::after {
+    animation: markPoint 360ms ease-out var(--delay) backwards;
+  }
+
+  .annotations > div::before {
+    animation: drawWire 280ms ease-in-out calc(var(--delay) + 100ms) backwards;
+  }
+
+  .annotations dl {
+    transform-origin: right center;
+    animation: openLabel 360ms cubic-bezier(0.2, 0.8, 0.25, 1) calc(var(--delay) + 320ms)
+      backwards;
+  }
+
+  .seed dl {
+    transform-origin: left center;
+  }
+}
+
+@keyframes markPoint {
   from {
-    transform: translateY(6px);
     opacity: 0;
+    scale: 0.25;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+@keyframes drawWire {
+  from {
+    clip-path: circle(0% at var(--point));
+  }
+  to {
+    clip-path: circle(150% at var(--point));
+  }
+}
+
+@keyframes openLabel {
+  from {
+    opacity: 0;
+    scale: 0.9;
   }
 }
 
@@ -385,7 +434,7 @@
   .model {
     right: 38%;
   }
-  .annotations > div {
+  .annotations dl {
     padding: 0.66rem 0.87rem;
   }
 }
@@ -463,7 +512,7 @@
       linear-gradient(to bottom, var(--paper), transparent 16%),
       linear-gradient(to top, rgb(15 14 12 / 64%), transparent 26%);
   }
-  .annotations > div {
+  .annotations dl {
     padding: 0.55rem 0.7rem;
     border-radius: 0.7rem;
   }
@@ -475,6 +524,7 @@
     --dy: 4vw;
   }
   .seed {
+    --delay: 290ms;
     top: 57%;
     right: 5%;
     min-width: 0;
