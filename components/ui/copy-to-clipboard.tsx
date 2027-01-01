@@ -1,32 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
   CheckIcon,
-  ClipboardDocumentIcon,
+  Square2StackIcon,
   ExclamationCircleIcon,
 } from "@heroicons/react/24/outline";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+import { cn } from "@/lib/utils";
 
 export default function CopyToClipboard({
   value,
   label,
-  showLabel = false,
+  children,
+  className,
 }: {
   value: string;
-  label: string;
-  showLabel?: boolean;
+  label?: string;
+  children?: ReactNode;
+  className?: string;
 }) {
   const [status, setStatus] = useState<"copied" | "failed" | null>(null);
   const feedback =
-    status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : label;
+    status === "copied"
+      ? "Copied"
+      : status === "failed"
+        ? "Copy failed"
+        : (label ?? "Copy");
   const Icon =
     status === "copied"
       ? CheckIcon
       : status === "failed"
         ? ExclamationCircleIcon
-        : ClipboardDocumentIcon;
-
+        : Square2StackIcon;
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
@@ -34,28 +39,32 @@ export default function CopyToClipboard({
     } catch {
       setStatus("failed");
     }
-    setTimeout(() => setStatus(null), 1800);
+    setTimeout(() => setStatus(null), 1600);
   }
-
   return (
-    <TooltipProvider delayDuration={300}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            aria-label={feedback}
-            onClick={copy}
-            disabled={!value || !!status}
-            className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:text-primary"
-          >
-            <Icon className="size-[1.1rem]" />
-            <span className={showLabel ? "hidden sm:inline" : "sr-only"} aria-live="polite">
-              {feedback}
-            </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent>{feedback}</TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <button
+      type="button"
+      aria-label={label}
+      title={feedback}
+      onClick={copy}
+      disabled={!value || !!status}
+      className={cn(
+        "inline-flex min-h-8 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        className,
+      )}
+    >
+      {!label && <span className="sr-only">Copy </span>}
+      {children}
+      <Icon
+        className={cn(
+          "size-4 shrink-0",
+          status === "copied" && "text-success",
+          status === "failed" && "text-destructive",
+        )}
+      />
+      <span className="sr-only" aria-live="polite">
+        {status ? feedback : ""}
+      </span>
+    </button>
   );
 }

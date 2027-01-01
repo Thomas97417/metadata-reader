@@ -18,11 +18,12 @@ const steps = [
   {
     extract:
       "Read the embedded prompt, model, and generation settings, or explore the raw data.",
-    clean: "Choose Clean & Download for one image, or Clean all for a batch.",
+    clean:
+      "Choose Clean image in Studio, or select files in Table and choose Clean selected.",
   },
   {
     extract: "Copy the details you want to use in your next project.",
-    clean: "Check the cleaned copy or download a ZIP. Your originals stay untouched.",
+    clean: "Review the cleaned copy, then download it or save the batch as a ZIP.",
   },
 ];
 

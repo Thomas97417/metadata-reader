@@ -15,9 +15,9 @@ Open an image to see the details saved by the camera or generator.
 
 ### Clean Metadata
 
-Choose **Clean & Download** to save a copy. Switch between **Original** and **Cleaned copy** to inspect the actual files. Review any remaining fields before sharing.
+Choose **Clean image** to prepare a copy. Switch between **Original** and **Cleaned** to inspect the actual files, then use **Download copy**. Edit the file suffix beside the cleaned filename to change it for all exports.
 
-Open multiple files to see a grid. Choose a thumbnail to inspect one image, then use **All images** to return to the batch. **Clean all** processes the remaining images. Download the results individually or as a ZIP archive.
+Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the preview. **Clean all** processes every open image. In **Table**, click rows to inspect images and use checkboxes to control which files **Clean selected** and **Download ZIP** include.
 
 ### Supported formats
 
@@ -101,7 +101,8 @@ app/
 components/
   workspace.tsx         # Single image and batch views
   extract/              # Inspection and version comparison
-  clean/                # Batch controls and image grid
+  studio/               # Preview, filmstrip, table and batch controls
+  clean/                # Copy verification and filename preferences
   ui/                   # Shared UI components (shadcn)
   home/                 # Interactive examples and tool walkthrough
 

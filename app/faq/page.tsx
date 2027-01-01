@@ -10,7 +10,7 @@ const faqs = [
   {
     question: "What is Metadata Reader?",
     answer:
-      "Open an image in Tools to see its embedded data. Choose Clean & Download to save a separate copy, then switch between Original and Cleaned copy to compare what’s inside.",
+      "Open an image in Tools to see its embedded data. Choose Clean image, compare Original and Cleaned, then select Download copy to save the result.",
   },
   {
     question: "Which AI tools are supported?",
@@ -38,7 +38,7 @@ const faqs = [
   {
     question: "Can I clean several images at once?",
     answer:
-      "Yes. Open several images in Tools to see them in a grid. Select an image to inspect it, or choose a filename suffix and select Clean all. Save copies individually or download the batch as a ZIP.",
+      "Yes. In Studio, choose Clean all to process every open image. In Table, check the files you want and choose Clean selected. Click a row to inspect a file without changing the selection. Download individual copies or save the selection as a ZIP.",
   },
   {
     question: "Why are my LoRAs missing?",

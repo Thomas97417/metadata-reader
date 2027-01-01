@@ -9,7 +9,7 @@ const introductions = {
     title: "Image",
     accent: "tools.",
     description:
-      "Open an image to inspect its metadata and save a clean copy. Select several to work with a batch.",
+      "Open images in Studio to read their metadata, or switch to Table to clean a selection.",
   },
   extract: {
     title: "Extract",
@@ -49,9 +49,9 @@ export function ToolStart({ intent }: { intent: ToolIntent }) {
           type="button"
           className="flex items-center gap-1 font-medium text-primary hover:underline"
           disabled={loading}
-          onClick={() => inspectExample(examples[0])}
+          onClick={() => inspectExample(...examples)}
         >
-          {loading ? "Opening…" : "Try an example"}{" "}
+          {loading ? "Opening…" : "Try 3 examples"}{" "}
           <ArrowUpRightIcon className="size-4" strokeWidth={2} />
         </button>
         {error && (

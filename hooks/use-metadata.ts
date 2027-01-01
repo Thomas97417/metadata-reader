@@ -1,30 +1,46 @@
 import { useEffect, useState } from "react";
 import type { Metadata } from "@/lib/types";
+import { generationInfo, type Generation } from "@/lib/generation";
 
-type Result = { file: File; metadata: Metadata | null; status: "ready" | "error" };
+export type Reading = {
+  status: "ready" | "error";
+  metadata: Metadata | null;
+  generation: Generation | null;
+};
 
-async function readMetadata(file: File) {
-  const { isWebpFile, parseWebpMetadata } = await import("@/lib/webp-parser");
-  if (isWebpFile(file)) return parseWebpMetadata(file);
-  const { parse } = await import("exifr");
-  return parse(file, { xmp: true, iptc: true });
+async function readMetadata(file: File): Promise<Reading> {
+  try {
+    const { isWebpFile, parseWebpMetadata } = await import("@/lib/webp-parser");
+    const metadata = isWebpFile(file)
+      ? await parseWebpMetadata(file)
+      : await (await import("exifr")).parse(file, { xmp: true, iptc: true });
+    return {
+      status: "ready",
+      metadata: metadata ?? null,
+      generation: metadata ? generationInfo(metadata) : null,
+    };
+  } catch {
+    return { status: "error", metadata: null, generation: null };
+  }
 }
 
-export function useMetadata(file: File) {
-  const [result, setResult] = useState<Result | null>(null);
+// The inspector and the visible table rows can request the same file concurrently.
+// File identity keeps duplicates independent and lets removed files be collected.
+const readings = new WeakMap<File, Promise<Reading>>();
+
+export function useMetadata(file?: File) {
+  const [result, setResult] = useState<{ file: File; reading: Reading }>();
   useEffect(() => {
+    if (!file) return;
     let active = true;
-    readMetadata(file).then(
-      (metadata) => {
-        if (active) setResult({ file, metadata: metadata ?? null, status: "ready" });
-      },
-      () => {
-        if (active) setResult({ file, metadata: null, status: "error" });
-      },
-    );
+    const pending = readings.get(file) ?? readMetadata(file);
+    readings.set(file, pending);
+    pending.then((reading) => {
+      if (active) setResult({ file, reading });
+    });
     return () => {
       active = false;
     };
   }, [file]);
-  return result?.file === file ? result : null;
+  return result && result.file === file ? result.reading : null;
 }

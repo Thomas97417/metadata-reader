@@ -3,98 +3,158 @@
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
 import { cleanedName, download, downloadArchive } from "@/lib/download";
 
-export type WorkspaceImage = {
-  id: number;
-  file: File;
-} & (
+export type WorkspaceImage = { id: number; file: File } & (
   | { status: "queued" | "processing" | "error"; cleaned?: never }
   | { status: "done"; cleaned: File }
 );
 
+type Panel = "extract" | "raw" | "cleaned";
+
 function useWorkspaceState() {
   const nextId = useRef(1);
   const [images, setImages] = useState<WorkspaceImage[]>([]);
-  const [selectedId, inspect] = useState<number | null>(null);
+  const [activeId, setActiveId] = useState<number>();
+  const [checked, setChecked] = useState(new Set<number>());
+  const [view, setView] = useState<"studio" | "table">("studio");
+  const [panel, setPanel] = useState<Panel>("extract");
   const [suffix, setSuffix] = useState("_clean");
-  const [isProcessing, setProcessing] = useState(false);
+  const [job, setJob] = useState<"clean" | "zip" | null>(null);
+  const [archiveError, setArchiveError] = useState("");
   const busy = useRef(false);
 
-  const selected =
-    images.length === 1 ? images[0] : images.find((item) => item.id === selectedId);
+  const active = images.find((item) => item.id === activeId) ?? images[0];
+  const batch = view === "studio" ? images : images.filter((item) => checked.has(item.id));
 
   function createImage(file: File): WorkspaceImage {
     return { id: nextId.current++, file, status: "queued" };
   }
 
+  function inspect(item: WorkspaceImage) {
+    setActiveId(item.id);
+    if (!item.cleaned && panel === "cleaned") setPanel("extract");
+  }
+
   function openFiles(files: File[]) {
     if (busy.current) return;
-    setImages(files.map(createImage));
-    inspect(null);
+    const items = files.map(createImage);
+    setImages(items);
+    setActiveId(items[0]?.id);
+    setChecked(new Set(items.map((item) => item.id)));
+    setPanel("extract");
+    setView("studio");
+    setArchiveError("");
   }
 
   function addFiles(files: File[]) {
+    if (!files.length) return;
     const added = files.map(createImage);
     setImages((current) => [...current, ...added]);
-    inspect(null);
+    // Keep an explicit subset intact when more files arrive.
+    setChecked((current) =>
+      current.size === images.length
+        ? new Set([...current, ...added.map((item) => item.id)])
+        : current,
+    );
+    if (!busy.current) inspect(added[0]);
+  }
+
+  function toggleChecked(id: number) {
+    setChecked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   }
 
   function removeFile(id: number) {
     if (busy.current) return;
-    setImages((current) => current.filter((item) => item.id !== id));
-    inspect(null);
+    const remaining = images.filter((item) => item.id !== id);
+    if (!remaining.length) return openFiles([]);
+    if (active.id === id)
+      inspect(remaining[images.indexOf(active)] ?? remaining[remaining.length - 1]);
+    setImages(remaining);
+    setChecked((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+    setArchiveError("");
   }
 
   function updateImage(next: WorkspaceImage) {
     setImages((current) => current.map((item) => (item.id === next.id ? next : item)));
   }
 
-  async function processImages(items: WorkspaceImage[], save: boolean) {
-    if (busy.current) return;
+  async function clean(items: WorkspaceImage[]) {
+    if (busy.current || !items.length) return;
     busy.current = true;
-    setProcessing(true);
+    setJob("clean");
+    setArchiveError("");
+    if (!items.includes(active)) setActiveId(items[0].id);
+    setPanel("cleaned");
     try {
-      // Keep at most one full-size decode in flight, even for large batches.
-      for (const item of items) {
-        const { id, file } = item;
-        let copy = item.cleaned;
-        if (!copy) {
-          updateImage({ id, file, status: "processing" });
-          try {
-            const { cleanImage } = await import("@/lib/clean-image");
-            const blob = await cleanImage(file);
-            copy = new File([blob], file.name, { type: blob.type });
-            updateImage({ id, file, status: "done", cleaned: copy });
-          } catch {
-            updateImage({ id, file, status: "error" });
-            continue;
-          }
+      // Process one file at a time to bound memory use on large batches.
+      for (const { id, file, cleaned } of items) {
+        if (cleaned) continue;
+        updateImage({ id, file, status: "processing" });
+        try {
+          const { cleanImage } = await import("@/lib/clean-image");
+          const blob = await cleanImage(file);
+          const copy = new File([blob], file.name, { type: blob.type });
+          updateImage({ id, file, status: "done", cleaned: copy });
+        } catch {
+          updateImage({ id, file, status: "error" });
         }
-        if (save) download(copy, cleanedName(file.name, suffix));
       }
     } finally {
       busy.current = false;
-      setProcessing(false);
+      setJob(null);
+    }
+  }
+
+  async function saveArchive() {
+    if (busy.current || !batch.length || batch.some((item) => !item.cleaned)) return;
+    busy.current = true;
+    setJob("zip");
+    setArchiveError("");
+    try {
+      await downloadArchive(batch, suffix);
+    } catch {
+      setArchiveError(
+        "Couldn’t create the archive. Try again or download individual copies.",
+      );
+    } finally {
+      busy.current = false;
+      setJob(null);
     }
   }
 
   return {
     images,
-    selected,
+    active,
     inspect,
+    view,
+    setView,
+    panel,
+    setPanel,
+    batch,
+    checked,
+    toggleChecked,
+    checkAll: (all: boolean) =>
+      setChecked(new Set(all ? images.map((item) => item.id) : [])),
     openFiles,
     addFiles,
     removeFile,
     clearAll: () => openFiles([]),
     suffix,
     setSuffix,
-    isProcessing,
-    cleanAndDownload: (item: WorkspaceImage) => processImages([item], true),
-    processAll: () =>
-      processImages(
-        images.filter((item) => !item.cleaned),
-        false,
-      ),
-    downloadAll: () => downloadArchive(images, suffix),
+    job,
+    isProcessing: !!job,
+    clean,
+    archiveError,
+    saveArchive,
+    saveCopy: (file: File) => download(file, cleanedName(file.name, suffix)),
   };
 }
 

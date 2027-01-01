@@ -9,15 +9,20 @@ export function useExample() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function inspectExample(example: Example) {
+  async function inspectExample(...examples: Example[]) {
     setLoading(true);
     setError("");
     try {
-      // Fetch the original file. Image optimizers can strip its XMP fields.
-      const response = await fetch(`/artwork/${example.id}.webp`);
-      if (!response.ok) throw new Error("Example unavailable");
-      const blob = await response.blob();
-      openImages([new File([blob], `${example.id}.webp`, { type: "image/webp" })]);
+      // Fetch the original files. Image optimizers can strip their XMP fields.
+      const files = await Promise.all(
+        examples.map(async (example) => {
+          const name = `${example.id}.webp`;
+          const response = await fetch(`/artwork/${name}`);
+          if (!response.ok) throw new Error("Example unavailable");
+          return new File([await response.blob()], name, { type: "image/webp" });
+        }),
+      );
+      openImages(files);
     } catch {
       setError("Couldn’t load the example. Please try again.");
     } finally {

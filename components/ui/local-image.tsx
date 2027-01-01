@@ -1,6 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentProps } from "react";
 
-export function LocalImage({ file, className }: { file: File; className: string }) {
+export function LocalImage({
+  file,
+  className,
+  lazy,
+  onLoad,
+}: {
+  file: File;
+  className: string;
+  lazy?: boolean;
+  onLoad?: ComponentProps<"img">["onLoad"];
+}) {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -9,7 +19,16 @@ export function LocalImage({ file, className }: { file: File; className: string 
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  // Blob previews must stay on the device.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img ref={ref} alt={file.name} draggable={false} className={className} />;
+  return (
+    // Blob previews must stay on the device.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      ref={ref}
+      alt={file.name}
+      draggable={false}
+      className={className}
+      loading={lazy ? "lazy" : "eager"}
+      onLoad={onLoad}
+    />
+  );
 }
