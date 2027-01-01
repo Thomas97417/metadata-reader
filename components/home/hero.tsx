@@ -68,7 +68,6 @@ export default function Hero() {
     <section className={styles.hero} {...dropProps} aria-labelledby="hero-title">
       <div className={`shell ${styles.content}`}>
         <div className={styles.copy}>
-          <div className="eyebrow">AI image metadata</div>
           <h1 id="hero-title" className={`display ${styles.title}`}>
             Read between
             <br />

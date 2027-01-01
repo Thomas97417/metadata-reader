@@ -5,9 +5,12 @@ import { Brand } from "@/components/ui/brand";
 export default function Footer() {
   return (
     <footer className="border-t bg-background">
-      <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-7 py-9 md:py-12">
+      <div className="shell grid items-center gap-y-7 py-9 sm:grid-cols-[auto_1fr] md:py-12 lg:flex lg:justify-between">
         <Brand />
-        <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground md:gap-x-8">
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-3 gap-x-5 gap-y-4 text-sm text-muted-foreground min-[480px]:flex sm:order-last sm:col-span-2 sm:gap-x-7 lg:order-none xl:gap-x-8"
+        >
           <Link className="hover:text-foreground" href="/extract">
             Extract
           </Link>
@@ -17,14 +20,20 @@ export default function Footer() {
           <Link className="hover:text-foreground" href="/faq">
             FAQ
           </Link>
+          <Link className="hover:text-foreground" href="/terms">
+            Terms
+          </Link>
+          <Link className="hover:text-foreground" href="/privacy">
+            Privacy
+          </Link>
           <a
             href="mailto:contact@metadata-reader.com"
             className="inline-flex items-center gap-1 hover:text-foreground"
           >
             Contact <ArrowUpRightIcon className="size-3.5" />
           </a>
-        </div>
-        <p className="text-[13px] text-muted-foreground">
+        </nav>
+        <p className="text-[13px] text-muted-foreground sm:justify-self-end">
           © {new Date().getFullYear()} Metadata Reader
         </p>
       </div>

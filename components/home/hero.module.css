@@ -21,7 +21,7 @@
 }
 
 .title {
-  margin: clamp(1.3rem, 1.8vw, 1.9rem) 0 0 -0.045em;
+  margin-left: -0.045em;
   font-size: clamp(4rem, 6.45vw, 6.95rem);
   line-height: 1;
   letter-spacing: -0.063em;
@@ -432,7 +432,7 @@
     padding-block: clamp(2.6rem, 8vw, 4.5rem) 0;
   }
 
-  .copy > div,
+  .actions,
   .privacy {
     justify-content: center;
   }
