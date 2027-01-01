@@ -12,13 +12,25 @@ const formats = "PNG, JPEG or WebP";
 type ImageDropzoneProps = {
   onFiles: (files: File[]) => void;
   multiple?: boolean;
+  dropAnywhere?: boolean;
 };
 
-export function ImageDropzone({ onFiles, multiple = false }: ImageDropzoneProps) {
+export function ImageDropzone({
+  onFiles,
+  multiple = false,
+  dropAnywhere = false,
+}: ImageDropzoneProps) {
   const { isDragging, openFileDialog, inputProps, dropProps, error } = useFileUpload(
     onFiles,
     multiple,
+    dropAnywhere ? "page" : "element",
   );
+  const dropLabel = dropAnywhere
+    ? "Drop an image anywhere"
+    : multiple
+      ? "Drop your images here"
+      : "Drop your image here";
+
   return (
     <div className="w-full">
       <input {...inputProps} aria-label={multiple ? "Choose images" : "Choose image"} />
@@ -63,11 +75,7 @@ export function ImageDropzone({ onFiles, multiple = false }: ImageDropzoneProps)
           ))}
         </span>
         <span className="relative text-xl font-[550] tracking-tight sm:text-2xl">
-          {isDragging
-            ? "Release to open"
-            : multiple
-              ? "Drop your images here"
-              : "Drop your image here"}
+          {isDragging ? "Release to open" : dropLabel}
         </span>
         <span className="relative mt-2 grid place-items-center text-sm text-muted-foreground">
           <span

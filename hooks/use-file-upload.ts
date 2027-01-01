@@ -1,8 +1,12 @@
-import { type ChangeEvent, type DragEvent, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 
 const formats = ["image/jpeg", "image/png", "image/webp"];
 
-export function useFileUpload(onFiles: (files: File[]) => void, multiple = false) {
+export function useFileUpload(
+  onFiles: (files: File[]) => void,
+  multiple = false,
+  dropTarget: "element" | "page" = "element",
+) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const [isDragging, setDragging] = useState(false);
@@ -23,6 +27,57 @@ export function useFileUpload(onFiles: (files: File[]) => void, multiple = false
     onFiles(selected);
   }
 
+  function resetDrag() {
+    dragDepth.current = 0;
+    setDragging(false);
+  }
+
+  function handleDrag(event: Pick<DragEvent, "type" | "dataTransfer" | "preventDefault">) {
+    if (event.type === "dragleave") {
+      dragDepth.current = Math.max(0, dragDepth.current - 1);
+      if (!dragDepth.current) setDragging(false);
+      return;
+    }
+
+    const transfer = event.dataTransfer;
+    if (!transfer?.types.includes("Files") && !transfer?.files.length) return;
+    event.preventDefault();
+
+    if (event.type === "drop") {
+      resetDrag();
+      select(transfer.files);
+    } else if (event.type === "dragenter" || !dragDepth.current) {
+      dragDepth.current++;
+      setDragging(true);
+    }
+  }
+
+  const onPageDrag = useEffectEvent(handleDrag);
+  useEffect(() => {
+    if (dropTarget !== "page") return;
+
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+    let idleTimer: number;
+
+    function onDrag(event: DragEvent) {
+      onPageDrag(event);
+      // External drags can stop sending dragover without a final dragleave or dragend.
+      window.clearTimeout(idleTimer);
+      if (dragDepth.current) idleTimer = window.setTimeout(resetDrag, 1200);
+    }
+
+    for (const type of ["dragenter", "dragover", "dragleave", "drop"] as const) {
+      window.addEventListener(type, onDrag, options);
+    }
+    window.addEventListener("dragend", resetDrag, options);
+    window.addEventListener("blur", resetDrag, { signal: controller.signal });
+    return () => {
+      controller.abort();
+      window.clearTimeout(idleTimer);
+    };
+  }, [dropTarget]);
+
   return {
     isDragging,
     error,
@@ -38,28 +93,15 @@ export function useFileUpload(onFiles: (files: File[]) => void, multiple = false
         event.currentTarget.value = "";
       },
     },
-    dropProps: {
-      onDragEnter(event: DragEvent) {
-        event.preventDefault();
-        if (event.dataTransfer.types.includes("Files")) {
-          dragDepth.current++;
-          setDragging(true);
-        }
-      },
-      onDragOver(event: DragEvent) {
-        event.preventDefault();
-      },
-      onDragLeave(event: DragEvent) {
-        event.preventDefault();
-        dragDepth.current = Math.max(0, dragDepth.current - 1);
-        if (!dragDepth.current) setDragging(false);
-      },
-      onDrop(event: DragEvent) {
-        event.preventDefault();
-        dragDepth.current = 0;
-        setDragging(false);
-        select(event.dataTransfer.files);
-      },
-    },
+    // A page listener already covers the dropzone itself.
+    dropProps:
+      dropTarget === "page"
+        ? {}
+        : {
+            onDragEnter: handleDrag,
+            onDragOver: handleDrag,
+            onDragLeave: handleDrag,
+            onDrop: handleDrag,
+          },
   };
 }

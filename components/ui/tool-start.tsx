@@ -20,7 +20,7 @@ export function ToolStart({ tool, onFiles, children }: ToolStartProps) {
           ? "Remove location, camera details, and AI prompts before you share. Keep your original files intact."
           : "Find embedded prompts, models, generation settings, and EXIF data in your image."}
       </p>
-      <ImageDropzone onFiles={onFiles} multiple={clean} />
+      <ImageDropzone onFiles={onFiles} multiple={clean} dropAnywhere={!clean} />
       <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
         <p className="flex items-center gap-1.5">
           <LockClosedIcon strokeWidth={1.8} className="size-4" />

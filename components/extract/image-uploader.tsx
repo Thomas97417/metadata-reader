@@ -13,8 +13,10 @@ export default function ImageUploader({ label }: { label: string | null }) {
   const router = useRouter();
   const { image, openImage, clearImage } = useImageContext();
   const { cleanFiles, addFiles } = useCleanContext();
-  const { inputProps, dropProps, openFileDialog, isDragging, error } = useFileUpload(
+  const { inputProps, openFileDialog, isDragging, error } = useFileUpload(
     ([file]) => openImage(file),
+    false,
+    "page",
   );
   if (!image) return null;
   const { file, preview } = image;
@@ -27,7 +29,6 @@ export default function ImageUploader({ label }: { label: string | null }) {
   return (
     <div
       className={cn("panel relative overflow-hidden", isDragging && "ring-2 ring-primary")}
-      {...dropProps}
     >
       <input {...inputProps} aria-label="Replace image" />
       <button
