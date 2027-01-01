@@ -1,0 +1,107 @@
+.faq {
+  --inset: clamp(1.25rem, 2vw, 2rem);
+  --space: clamp(3.75rem, 6.5vw, 6.5rem);
+  --row-padding: clamp(1.75rem, 2.9vw, 2.875rem);
+  --rule: 1px dashed var(--border);
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  border-inline: var(--rule);
+}
+
+.intro {
+  position: sticky;
+  top: var(--space);
+  align-self: start;
+  margin-block: var(--space);
+  padding-inline: var(--inset);
+}
+
+.intro h1 {
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.058em;
+}
+
+.intro p {
+  margin-top: 1.5em;
+  max-width: 20em;
+  color: var(--muted-foreground);
+  font-size: clamp(1.0625rem, 1.45vw, 1.4375rem);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.questions {
+  padding-block: var(--space);
+  border-left: var(--rule);
+}
+
+.question {
+  position: relative;
+  padding: var(--row-padding) calc(var(--inset) * 0.7) var(--row-padding) var(--inset);
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  outline-offset: -4px;
+  transition: padding-bottom 200ms ease;
+}
+
+.question[aria-expanded="true"] {
+  padding-bottom: 0.9em;
+}
+
+.question::before {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  translate: -50% 0;
+  width: 0.34em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--foreground) 25%, var(--background));
+  transition: background-color 160ms ease;
+}
+
+.question:is(:hover, :focus-visible)::before {
+  background: var(--vermillion);
+}
+
+.answer {
+  padding: 0 var(--inset) var(--row-padding);
+  color: var(--muted-foreground);
+  font-size: clamp(1rem, 1.35vw, 1.3125rem);
+  line-height: 1.6;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+@media (max-width: 56rem) {
+  .faq {
+    --space: clamp(2.5rem, 7vw, 3.75rem);
+    --row-padding: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .intro {
+    position: static;
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 10.5vw, 3.5rem);
+  }
+
+  .intro p {
+    max-width: 28em;
+    margin-top: 1.1em;
+  }
+
+  .questions {
+    border-left: 0;
+    border-top: var(--rule);
+    padding-top: 0;
+  }
+}

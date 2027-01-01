@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 
 import { cn } from "@/lib/utils";
 
@@ -20,18 +20,29 @@ const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Header className="flex">
-    <AccordionPrimitive.Trigger
-      ref={ref}
-      className={cn(
-        "flex flex-1 items-center justify-between py-4 font-medium transition-colors hover:underline [&[data-state=open]>svg]:rotate-45 [&[data-state=open]>svg]:text-primary",
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      <PlusIcon className="size-6 shrink-0 transition-transform duration-200" />
-    </AccordionPrimitive.Trigger>
+  <AccordionPrimitive.Header asChild>
+    <h2 className="flex">
+      <AccordionPrimitive.Trigger
+        ref={ref}
+        className={cn(
+          "group flex flex-1 items-center justify-between gap-4 py-4 text-left font-medium",
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        <span
+          aria-hidden="true"
+          className="grid size-[2em] shrink-0 place-items-center rounded-full bg-muted transition-[background-color,color,scale] group-hover:scale-105 group-aria-expanded:bg-foreground group-aria-expanded:text-background"
+        >
+          <PlusIcon className="size-[0.9em] group-aria-expanded:hidden" strokeWidth={2} />
+          <MinusIcon
+            className="hidden size-[0.9em] group-aria-expanded:block"
+            strokeWidth={2}
+          />
+        </span>
+      </AccordionPrimitive.Trigger>
+    </h2>
   </AccordionPrimitive.Header>
 ));
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;

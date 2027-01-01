@@ -1,11 +1,10 @@
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/buttons/button";
+import styles from "./faq.module.css";
 
 const faqs = [
   {
@@ -28,12 +27,13 @@ const faqs = [
   {
     question: "Which file formats can I use?",
     answer:
-      "Both tools accept PNG, JPEG, and WebP files. For the best chance of finding generation settings, use the original file exported by the generator.",
+      "Both tools accept PNG, JPEG, and WebP files. Use the original export to find generation settings. Cleaning a WebP re-encodes the image, which can change its size and quality.",
   },
   {
     question: "What does cleaning remove?",
+    defaultOpen: true,
     answer:
-      "Cleaning removes embedded data such as EXIF location and camera details, prompts, and generation settings. It leaves visible content, including watermarks, in place. WebP images are re-encoded, which may change the file size and quality.",
+      "Clean removes EXIF data like GPS coordinates and camera settings, as well as AI prompts and seeds. Visible watermarks stay in place.",
   },
   {
     question: "Can I clean several images at once?",
@@ -61,31 +61,44 @@ const faqs = [
 
 export default function FaqPage() {
   return (
-    <main className="shell grid items-start gap-10 py-14 md:py-22 lg:grid-cols-[0.85fr_1.4fr] lg:gap-[7%]">
-      <div className="lg:sticky lg:top-16">
-        <p className="eyebrow mb-6">FAQ</p>
-        <h1 className="display max-w-[11em]">
-          Frequently asked <em>questions.</em>
+    <main className={`shell ${styles.faq}`}>
+      <header className={styles.intro}>
+        <h1>
+          Your questions,
+          <br />
+          answered<span className="text-vermillion">.</span>
         </h1>
-        <p className="mt-7 mb-4 text-muted-foreground">Still need a hand?</p>
-        <Button asChild variant="outline">
-          <a href="mailto:contact@metadata-reader.com?subject=Question%20about%20Metadata%20Reader">
-            <EnvelopeIcon />
+        <p>
+          Learn how to find AI prompts and remove metadata from your images.
+          <br />
+          Still have questions?{" "}
+          <a
+            href="mailto:contact@metadata-reader.com?subject=Question%20about%20Metadata%20Reader"
+            className="whitespace-nowrap underline decoration-current/50 underline-offset-4 hover:text-primary"
+          >
             Contact us
           </a>
-        </Button>
-      </div>
-      <Accordion type="single" collapsible className="border-t">
+          .
+        </p>
+      </header>
+      <Accordion
+        type="single"
+        collapsible
+        defaultValue={faqs.find((faq) => faq.defaultOpen)?.question}
+        className={styles.questions}
+      >
         {faqs.map(({ question, answer, subject, action }) => (
-          <AccordionItem value={question} key={question}>
-            <AccordionTrigger className="gap-5 py-5 text-left text-[1.05rem] tracking-[-0.025em] hover:text-primary hover:no-underline sm:py-6 sm:text-xl">
-              {question}
-            </AccordionTrigger>
-            <AccordionContent className="max-w-[42rem] pr-8 text-base leading-relaxed text-muted-foreground">
-              <p className="mb-1.5">{answer}</p>
+          <AccordionItem
+            value={question}
+            key={question}
+            className="border-dashed last:border-b-0"
+          >
+            <AccordionTrigger className={styles.question}>{question}</AccordionTrigger>
+            <AccordionContent className={styles.answer}>
+              <p>{answer}</p>
               {subject && (
                 <a
-                  className="my-2 inline-block text-sm font-medium text-primary hover:underline"
+                  className="mt-3 inline-block font-medium text-primary underline-offset-4 hover:underline"
                   href={`mailto:contact@metadata-reader.com?subject=${encodeURIComponent(subject)}`}
                 >
                   {action}
