@@ -24,7 +24,7 @@ async function readMetadata(file: File): Promise<Reading> {
   }
 }
 
-// The inspector and the visible table rows can request the same file concurrently.
+// Reuse the reading when switching back to a previously inspected image.
 // File identity keeps duplicates independent and lets removed files be collected.
 const readings = new WeakMap<File, Promise<Reading>>();
 

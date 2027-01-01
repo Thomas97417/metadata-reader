@@ -38,7 +38,7 @@ const faqs = [
   {
     question: "Can I clean several images at once?",
     answer:
-      "Yes. In Studio, choose Clean all to process every open image. In Table, check the files you want and choose Clean selected. Click a row to inspect a file without changing the selection. Download individual copies or save the selection as a ZIP.",
+      "Yes. Open several images and choose Clean all to process the whole batch. Select a thumbnail to review a copy, then download it individually or choose Download ZIP to save all copies.",
   },
   {
     question: "Why are my LoRAs missing?",

@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
 import { cleanedName, download, downloadArchive } from "@/lib/download";
 
-export type WorkspaceImage = { id: number; file: File } & (
+type WorkspaceImage = { id: number; file: File } & (
   | { status: "queued" | "processing" | "error"; cleaned?: never }
   | { status: "done"; cleaned: File }
 );
@@ -14,8 +14,6 @@ function useWorkspaceState() {
   const nextId = useRef(1);
   const [images, setImages] = useState<WorkspaceImage[]>([]);
   const [activeId, setActiveId] = useState<number>();
-  const [checked, setChecked] = useState(new Set<number>());
-  const [view, setView] = useState<"studio" | "table">("studio");
   const [panel, setPanel] = useState<Panel>("extract");
   const [suffix, setSuffix] = useState("_clean");
   const [job, setJob] = useState<"clean" | "zip" | null>(null);
@@ -23,7 +21,6 @@ function useWorkspaceState() {
   const busy = useRef(false);
 
   const active = images.find((item) => item.id === activeId) ?? images[0];
-  const batch = view === "studio" ? images : images.filter((item) => checked.has(item.id));
 
   function createImage(file: File): WorkspaceImage {
     return { id: nextId.current++, file, status: "queued" };
@@ -39,9 +36,7 @@ function useWorkspaceState() {
     const items = files.map(createImage);
     setImages(items);
     setActiveId(items[0]?.id);
-    setChecked(new Set(items.map((item) => item.id)));
     setPanel("extract");
-    setView("studio");
     setArchiveError("");
   }
 
@@ -49,22 +44,7 @@ function useWorkspaceState() {
     if (!files.length) return;
     const added = files.map(createImage);
     setImages((current) => [...current, ...added]);
-    // Keep an explicit subset intact when more files arrive.
-    setChecked((current) =>
-      current.size === images.length
-        ? new Set([...current, ...added.map((item) => item.id)])
-        : current,
-    );
     if (!busy.current) inspect(added[0]);
-  }
-
-  function toggleChecked(id: number) {
-    setChecked((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
   }
 
   function removeFile(id: number) {
@@ -74,11 +54,6 @@ function useWorkspaceState() {
     if (active.id === id)
       inspect(remaining[images.indexOf(active)] ?? remaining[remaining.length - 1]);
     setImages(remaining);
-    setChecked((current) => {
-      const next = new Set(current);
-      next.delete(id);
-      return next;
-    });
     setArchiveError("");
   }
 
@@ -91,7 +66,6 @@ function useWorkspaceState() {
     busy.current = true;
     setJob("clean");
     setArchiveError("");
-    if (!items.includes(active)) setActiveId(items[0].id);
     setPanel("cleaned");
     try {
       // Process one file at a time to bound memory use on large batches.
@@ -114,12 +88,12 @@ function useWorkspaceState() {
   }
 
   async function saveArchive() {
-    if (busy.current || !batch.length || batch.some((item) => !item.cleaned)) return;
+    if (busy.current || !images.length || images.some((item) => !item.cleaned)) return;
     busy.current = true;
     setJob("zip");
     setArchiveError("");
     try {
-      await downloadArchive(batch, suffix);
+      await downloadArchive(images, suffix);
     } catch {
       setArchiveError(
         "Couldn’t create the archive. Try again or download individual copies.",
@@ -134,15 +108,8 @@ function useWorkspaceState() {
     images,
     active,
     inspect,
-    view,
-    setView,
     panel,
     setPanel,
-    batch,
-    checked,
-    toggleChecked,
-    checkAll: (all: boolean) =>
-      setChecked(new Set(all ? images.map((item) => item.id) : [])),
     openFiles,
     addFiles,
     removeFile,

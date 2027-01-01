@@ -93,7 +93,7 @@ function Extract({ reading }: { reading: Reading }) {
 }
 
 export default function MetadataTabs({ original }: { original: Reading | null }) {
-  const { active, view, panel, setPanel, clean, saveCopy, isProcessing } = useWorkspace();
+  const { active, panel, setPanel, clean, saveCopy, isProcessing } = useWorkspace();
   const copy = useMetadata(active.cleaned);
   const tab = panel === "cleaned" && !active.cleaned ? "extract" : panel;
   const checking = tab === "cleaned";
@@ -109,7 +109,6 @@ export default function MetadataTabs({ original }: { original: Reading | null })
     { id: "raw", label: "Raw data", icon: CodeBracketIcon },
     { id: "cleaned", label: "Cleaned", icon: CheckCircleIcon },
   ] as const;
-  const inTable = view === "table";
   const processing = active.status === "processing";
   return (
     <section className="flex min-w-0 flex-col" aria-label="Image metadata">
@@ -186,7 +185,6 @@ export default function MetadataTabs({ original }: { original: Reading | null })
         )}
         {active.cleaned ? (
           <Button
-            variant={inTable ? "outline" : "default"}
             className="grow px-3 text-[13px] sm:text-sm"
             onClick={() => saveCopy(active.cleaned)}
           >
@@ -196,18 +194,11 @@ export default function MetadataTabs({ original }: { original: Reading | null })
         ) : (
           <Button
             className="grow px-3 text-[13px] sm:text-sm"
-            variant={inTable ? "outline" : "default"}
             disabled={isProcessing}
             onClick={() => clean([active])}
           >
             {processing ? <ArrowPathIcon className="animate-spin" /> : <EraserIcon />}
-            {processing
-              ? "Cleaning…"
-              : active.status === "error"
-                ? "Retry"
-                : inTable
-                  ? "Clean this image"
-                  : "Clean image"}
+            {processing ? "Cleaning…" : active.status === "error" ? "Retry" : "Clean image"}
           </Button>
         )}
       </div>

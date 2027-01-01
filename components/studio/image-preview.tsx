@@ -13,6 +13,7 @@ import { fileSize, cn } from "@/lib/utils";
 import { cleanedName } from "@/lib/download";
 import { Button } from "../ui/buttons/button";
 import { LocalImage } from "../ui/local-image";
+import { ImageOptions } from "./workspace-toolbar";
 
 type PreviewProps = { onAdd: () => void; step: (delta: number) => void };
 
@@ -75,7 +76,9 @@ function Filmstrip({ onAdd, step }: PreviewProps) {
           <PlusIcon className="size-5" />
         </button>
       </div>
-      {images.length > 1 && (
+      {images.length === 1 ? (
+        <ImageOptions onAdd={onAdd} />
+      ) : (
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Button
             size="icon"
@@ -130,9 +133,12 @@ function Artwork({
         }
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 to-transparent px-4 pt-12 pb-4 text-left text-white sm:px-5 sm:pb-5">
-        <p className="truncate text-base font-[550] tracking-tight sm:text-lg" title={name}>
+        <h1
+          className="truncate text-base font-[550] tracking-tight sm:text-lg"
+          title={name}
+        >
           {name}
-        </p>
+        </h1>
         <p className="mt-0.5 text-xs text-white/85 sm:text-[13px]">
           {dimensions && dimensions + " · "}
           {fileSize(file.size)}
@@ -148,14 +154,13 @@ export default function ImagePreview({
   step,
   generator,
 }: { generator?: string } & PreviewProps) {
-  const { images, active, view, panel, suffix, isProcessing, removeFile } = useWorkspace();
+  const { images, active, panel, suffix, isProcessing, removeFile } = useWorkspace();
   const [zoom, setZoom] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<React.Touch | null>(null);
   const copy = panel === "cleaned" && active.cleaned;
   const file = copy || active.file;
   const name = copy ? cleanedName(file.name, suffix) : file.name;
-  const table = view === "table";
   const swipe = {
     onTouchStart(e: TouchEvent) {
       start.current = e.touches.length === 1 ? e.touches[0] : null;
@@ -171,20 +176,10 @@ export default function ImagePreview({
   };
 
   return (
-    <div
-      className={cn(
-        "flex min-w-0 flex-col gap-2 md:gap-3 md:sticky md:top-5 md:self-start",
-        table && "hidden md:flex",
-      )}
-    >
+    <div className="flex min-w-0 flex-col gap-2 md:sticky md:top-5 md:self-start md:gap-3">
       <div
         {...swipe}
-        className={cn(
-          "relative isolate overflow-hidden rounded-2xl bg-[#232320] text-white",
-          table
-            ? "h-[clamp(16rem,24vw,21rem)]"
-            : "h-[clamp(11rem,52vw,22rem)] md:h-[clamp(20rem,31vw,27rem)]",
-        )}
+        className="relative isolate h-[clamp(11rem,52vw,22rem)] overflow-hidden rounded-2xl bg-[#232320] text-white md:h-[clamp(20rem,31vw,27rem)]"
       >
         <Artwork
           key={active.id + (copy ? "copy" : "original")}
@@ -205,19 +200,17 @@ export default function ImagePreview({
             <ArrowsPointingOutIcon className="size-4.5" />
           </span>
         </button>
-        {!table && (
-          <button
-            aria-label="Remove image"
-            title="Remove image"
-            className="absolute top-3 left-3 rounded-full border border-white/35 bg-black/50 p-2 backdrop-blur-md hover:bg-black/70"
-            onClick={() => removeFile(active.id)}
-            disabled={isProcessing}
-          >
-            <XMarkIcon className="size-4.5" />
-          </button>
-        )}
+        <button
+          aria-label="Remove image"
+          title="Remove image"
+          className="absolute top-3 left-3 rounded-full border border-white/35 bg-black/50 p-2 backdrop-blur-md hover:bg-black/70"
+          onClick={() => removeFile(active.id)}
+          disabled={isProcessing}
+        >
+          <XMarkIcon className="size-4.5" />
+        </button>
       </div>
-      {!table && <Filmstrip onAdd={onAdd} step={step} />}
+      <Filmstrip onAdd={onAdd} step={step} />
       <dialog
         ref={dialog}
         onClose={() => setZoom(false)}

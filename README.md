@@ -17,7 +17,7 @@ Open an image to see the details saved by the camera or generator.
 
 Choose **Clean image** to prepare a copy. Switch between **Original** and **Cleaned** to inspect the actual files, then use **Download copy**. Edit the file suffix beside the cleaned filename to change it for all exports.
 
-Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the preview. **Clean all** processes every open image. In **Table**, click rows to inspect images and use checkboxes to control which files **Clean selected** and **Download ZIP** include.
+Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the preview. **Clean all** processes every open image. Use **Download ZIP** to save the whole batch.
 
 ### Supported formats
 
@@ -99,9 +99,9 @@ app/
   robots.ts / sitemap.ts
 
 components/
-  workspace.tsx         # Single image and batch views
+  workspace.tsx         # Studio workspace
   extract/              # Inspection and version comparison
-  studio/               # Preview, filmstrip, table and batch controls
+  studio/               # Preview, filmstrip and batch controls
   clean/                # Copy verification and filename preferences
   ui/                   # Shared UI components (shadcn)
   home/                 # Interactive examples and tool walkthrough

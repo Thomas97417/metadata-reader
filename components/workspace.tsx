@@ -5,12 +5,11 @@ import { useWorkspace } from "@/context/workspace-context";
 import { useFileUpload } from "@/hooks/use-file-upload";
 import { ToolStart, type ToolIntent } from "./ui/tool-start";
 import ImageDetails from "./extract/image-details";
-import ImageTable from "./studio/image-table";
 import WorkspaceToolbar from "./studio/workspace-toolbar";
 import { ScanIcon } from "./ui/tool-icons";
 
 function Editor() {
-  const { images, active, inspect, addFiles, view, archiveError } = useWorkspace();
+  const { images, active, inspect, addFiles, archiveError } = useWorkspace();
   const { inputProps, openFileDialog, isDragging, error } = useFileUpload(addFiles, "page");
   const index = images.indexOf(active);
   function step(delta: number) {
@@ -45,7 +44,7 @@ function Editor() {
   return (
     <div className="mx-auto max-w-[76rem] py-4 md:py-9 lg:py-11">
       <input {...inputProps} aria-label="Add files" />
-      <WorkspaceToolbar onAdd={openFileDialog} />
+      {images.length > 1 && <WorkspaceToolbar onAdd={openFileDialog} />}
       {(error || archiveError || failed > 0) && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error ||
@@ -55,7 +54,6 @@ function Editor() {
               : "Some images couldn’t be cleaned.") + " Retry or remove the failed files."}
         </p>
       )}
-      {view === "table" && <ImageTable />}
       <ImageDetails onAdd={openFileDialog} step={step} />
       {isDragging && (
         <div className="pointer-events-none fixed inset-4 z-50 grid place-content-center rounded-2xl border-2 border-dashed border-primary bg-background/90 text-xl font-medium backdrop-blur-md">

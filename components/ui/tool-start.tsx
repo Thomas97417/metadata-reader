@@ -9,7 +9,7 @@ const introductions = {
     title: "Image",
     accent: "tools.",
     description:
-      "Open images in Studio to read their metadata, or switch to Table to clean a selection.",
+      "Open one or more images to read their metadata and download clean copies.",
   },
   extract: {
     title: "Extract",

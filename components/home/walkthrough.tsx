@@ -18,8 +18,7 @@ const steps = [
   {
     extract:
       "Read the embedded prompt, model, and generation settings, or explore the raw data.",
-    clean:
-      "Choose Clean image in Studio, or select files in Table and choose Clean selected.",
+    clean: "Choose Clean image for the current file or Clean all for the whole batch.",
   },
   {
     extract: "Copy the details you want to use in your next project.",
