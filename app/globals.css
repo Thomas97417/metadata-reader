@@ -68,6 +68,10 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  html:has(dialog[data-raw-data]:modal) {
+    overflow: hidden;
+  }
+
   * {
     @apply border-border;
   }

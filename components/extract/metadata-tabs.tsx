@@ -13,7 +13,7 @@ import { Button, buttonVariants } from "../ui/buttons/button";
 import { ScanIcon, EraserIcon } from "../ui/tool-icons";
 import CopyToClipboard from "../ui/copy-to-clipboard";
 import CleanSummary from "../clean/clean-summary";
-import MetadataDisplay from "./metadata-display";
+import RawData from "./raw-data";
 import ParametersDetails from "./parameters-details";
 
 const highlights = [
@@ -138,9 +138,9 @@ export default function MetadataTabs({ original }: { original: Reading | null })
   const copyText = useMemo(() => {
     if (tab === "cleaned" || !original?.metadata) return "";
     if (tab === "extract" && original.generation) return original.generation.raw;
-    return Object.keys(original.metadata).length
-      ? JSON.stringify(original.metadata, null, 2).replace(/\uFFFD/g, " ")
-      : "";
+    if (!Object.keys(original.metadata).length) return "";
+    const json = JSON.stringify(original.metadata, null, 2);
+    return tab === "raw" ? json : json.replace(/\uFFFD/g, " ");
   }, [tab, original]);
   if (active.status === "profile-review") return <ProfileReview />;
   const tabs = [
@@ -192,7 +192,7 @@ export default function MetadataTabs({ original }: { original: Reading | null })
             We couldn’t read this file. Try another PNG, JPEG or WebP.
           </p>
         ) : tab === "raw" ? (
-          <MetadataDisplay content={copyText || "{}"} />
+          <RawData content={copyText || "{}"} />
         ) : (
           <Extract reading={original} />
         )}
@@ -207,6 +207,7 @@ export default function MetadataTabs({ original }: { original: Reading | null })
             View original
           </Button>
         ) : (
+          tab === "extract" &&
           !!copyText && (
             <CopyToClipboard
               key={tab}

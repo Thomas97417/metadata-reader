@@ -13,6 +13,8 @@ Open an image to see the details saved by the camera or generator.
 - EXIF, XMP, TIFF, IPTC and PNG tEXt chunk data
 - Full ComfyUI workflow graphs (node-based)
 
+**Raw data** displays the parsed metadata as numbered JSON using the shadcn/ui Code Block. Use the header to wrap long lines, copy the full JSON or open it in full screen. Press Escape to return. For large documents (over 50,000 characters or 750 lines), wrapping and syntax highlighting are available on demand.
+
 ### Clean Metadata
 
 Choose **Clean image** to remove descriptive metadata, including prompts, location, comments, previews, private blocks and trailing data. Cleaning also clears identifying fields in supported ICC v2/v4 profiles while retaining their color transforms. It replaces the profile creation date with a fixed date and clears the old profile ID.

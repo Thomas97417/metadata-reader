@@ -28,7 +28,9 @@ function Editor() {
       return;
     if (
       event.target instanceof Element &&
-      event.target.closest("input,textarea,select,[contenteditable=true],[role=menu]")
+      event.target.closest(
+        "input,textarea,select,[contenteditable=true],[role=menu],[data-slot=code-block]",
+      )
     )
       return;
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
