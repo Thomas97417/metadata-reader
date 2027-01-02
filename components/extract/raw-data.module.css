@@ -1,0 +1,24 @@
+.chunk {
+  display: inline-block;
+  vertical-align: top;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 1lh;
+}
+
+/* Reserve space for offscreen text based on the width of the code panel. */
+[data-wrap] .chunk {
+  width: 100%;
+  contain-intrinsic-block-size: auto 150lh;
+}
+
+@container (width < 26rem) {
+  [data-wrap] .chunk {
+    contain-intrinsic-block-size: auto 270lh;
+  }
+}
+
+@container (width > 54rem) {
+  [data-wrap] .chunk {
+    contain-intrinsic-block-size: auto 60lh;
+  }
+}

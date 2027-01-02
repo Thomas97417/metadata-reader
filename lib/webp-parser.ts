@@ -1,41 +1,22 @@
 import * as exifr from "exifr";
+import { webpChunks } from "./webp-chunks";
 
 /**
  * Parse metadata from a WebP file by reading its RIFF container.
  * Extracts EXIF and XMP chunks, then uses exifr for EXIF parsing.
  */
-export async function parseWebpMetadata(
-  file: File
-): Promise<Record<string, any> | null> {
+export async function parseWebpMetadata(file: File): Promise<Record<string, any> | null> {
   const buffer = await file.arrayBuffer();
-  const dataView = new DataView(buffer);
-
-  // Validate RIFF header
-  if (buffer.byteLength < 12) return null;
-  const riff = getString(dataView, 0, 4);
-  const webp = getString(dataView, 8, 4);
-  if (riff !== "RIFF" || webp !== "WEBP") return null;
-
   let metadata: Record<string, any> = {};
-  let offset = 12;
 
-  while (offset < buffer.byteLength - 8) {
-    const chunkId = getString(dataView, offset, 4);
-    const chunkSize = dataView.getUint32(offset + 4, true); // little-endian
-    const chunkDataOffset = offset + 8;
-
+  for (const { chunkId, chunkSize, chunkDataOffset } of webpChunks(buffer)) {
     if (chunkId === "EXIF") {
       try {
         // EXIF chunk may start with "Exif\0\0" prefix (6 bytes) or directly with TIFF header
         let exifBuffer = buffer.slice(chunkDataOffset, chunkDataOffset + chunkSize);
-        const exifView = new DataView(exifBuffer);
-
-        // Check for "Exif\0\0" prefix and skip it
         if (
           chunkSize > 6 &&
-          getString(exifView, 0, 4) === "Exif" &&
-          exifView.getUint8(4) === 0 &&
-          exifView.getUint8(5) === 0
+          String.fromCharCode(...new Uint8Array(exifBuffer, 0, 6)) === "Exif\0\0"
         ) {
           exifBuffer = exifBuffer.slice(6);
         }
@@ -80,11 +61,7 @@ export async function parseWebpMetadata(
 
     if (chunkId === "XMP ") {
       try {
-        const xmpBytes = new Uint8Array(
-          buffer,
-          chunkDataOffset,
-          chunkSize
-        );
+        const xmpBytes = new Uint8Array(buffer, chunkDataOffset, chunkSize);
         const xmpString = new TextDecoder("utf-8").decode(xmpBytes);
         const xmpMetadata = parseXmpString(xmpString);
         if (xmpMetadata && Object.keys(xmpMetadata).length > 0) {
@@ -95,20 +72,9 @@ export async function parseWebpMetadata(
         console.warn("Failed to parse WebP XMP chunk:", e);
       }
     }
-
-    // Chunks are padded to even size
-    offset = chunkDataOffset + chunkSize + (chunkSize % 2);
   }
 
   return Object.keys(metadata).length > 0 ? metadata : null;
-}
-
-function getString(view: DataView, offset: number, length: number): string {
-  let str = "";
-  for (let i = 0; i < length; i++) {
-    str += String.fromCharCode(view.getUint8(offset + i));
-  }
-  return str;
 }
 
 /**
@@ -164,7 +130,7 @@ function parseXmpString(xmp: string): Record<string, any> {
   for (const { regex, key } of attrPatterns) {
     const match = xmp.match(regex);
     if (match?.[1]) {
-      result[key] = match[1];
+      result[key] = match[1].replace(/&#(?:10|xA);/gi, "\n");
     }
   }
 
@@ -174,7 +140,8 @@ function parseXmpString(xmp: string): Record<string, any> {
   }
 
   // Check for ComfyUI prompt in XMP
-  const promptMatch = xmp.match(/prompt="([^"]*)"/) || xmp.match(/<prompt>([^<]*)<\/prompt>/);
+  const promptMatch =
+    xmp.match(/prompt="([^"]*)"/) || xmp.match(/<prompt>([^<]*)<\/prompt>/);
   if (promptMatch?.[1]) {
     try {
       // Try to decode HTML entities and parse
@@ -200,8 +167,5 @@ function parseXmpString(xmp: string): Record<string, any> {
  * Check if a file is a WebP image.
  */
 export function isWebpFile(file: File): boolean {
-  return (
-    file.type === "image/webp" ||
-    file.name.toLowerCase().endsWith(".webp")
-  );
+  return file.type === "image/webp" || file.name.toLowerCase().endsWith(".webp");
 }

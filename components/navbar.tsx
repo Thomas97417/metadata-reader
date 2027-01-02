@@ -1,21 +1,13 @@
-import Link from "next/link";
-import { NavLinkButton } from "./ui/navbar-links";
-import ThemeButton from "./ui/buttons/theme-button";
+import { Brand } from "@/components/ui/brand";
+import { NavLinks } from "@/components/ui/navbar-links";
 
-const Navbar = () => {
+export default function Navbar() {
   return (
-    <div className="m-4 flex justify-between">
-      <Link href="/" className="flex items-center">
-        <h1 className="font-bold text-3xl text-primary to-primary/10 tracking-tighter">
-          Metadata Reader
-        </h1>
-      </Link>
-      <div className="flex flex-row items-center gap-2">
-        <NavLinkButton />
-        <ThemeButton />
+    <header className="relative z-20 border-b bg-background">
+      <div className="shell flex h-[4.25rem] items-center justify-between gap-2 min-[861px]:grid min-[861px]:h-20 min-[861px]:grid-cols-[1fr_auto_1fr]">
+        <Brand />
+        <NavLinks />
       </div>
-    </div>
+    </header>
   );
-};
-
-export default Navbar;
+}

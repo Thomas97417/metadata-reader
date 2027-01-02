@@ -1,198 +1,102 @@
-import { ChangeEvent, DragEvent, useCallback, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 
-interface FileWithPreview {
-  id: string;
-  file: File;
-  preview: string;
-}
-
-interface UseFileUploadOptions {
-  accept?: string;
-  multiple?: boolean;
-}
-
-interface UseFileUploadState {
-  files: FileWithPreview[];
-  isDragging: boolean;
-  errors: string[];
-}
-
-interface UseFileUploadActions {
-  handleDragEnter: (e: DragEvent) => void;
-  handleDragLeave: (e: DragEvent) => void;
-  handleDragOver: (e: DragEvent) => void;
-  handleDrop: (e: DragEvent) => void;
-  openFileDialog: () => void;
-  removeFile: (id: string) => void;
-  getInputProps: () => {
-    type: string;
-    accept: string | undefined;
-    multiple: boolean | undefined;
-    onChange: (e: ChangeEvent<HTMLInputElement>) => void;
-  };
-}
+const formats = ["image/jpeg", "image/png", "image/webp"];
 
 export function useFileUpload(
-  options: UseFileUploadOptions = {}
-): [UseFileUploadState, UseFileUploadActions] {
-  const { accept, multiple = false } = options;
-  const [files, setFiles] = useState<FileWithPreview[]>([]);
-  const [isDragging, setIsDragging] = useState(false);
-  const [errors, setErrors] = useState<string[]>([]);
+  onFiles: (files: File[]) => void,
+  dropTarget: "element" | "page" = "element",
+) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const dragCounter = useRef(0);
+  const dragDepth = useRef(0);
+  const [isDragging, setDragging] = useState(false);
+  const [error, setError] = useState("");
 
-  const validateFile = useCallback(
-    (file: File) => {
-      const errors: string[] = [];
-
-      if (accept) {
-        const acceptedTypes = accept.split(",").map((type) => type.trim());
-        const fileType = file.type;
-        const isAccepted = acceptedTypes.some((type) => {
-          if (type.startsWith(".")) {
-            return file.name.toLowerCase().endsWith(type.toLowerCase());
-          }
-          if (type.endsWith("/*")) {
-            const baseType = type.slice(0, -2);
-            return fileType.startsWith(baseType);
-          }
-          return fileType === type;
-        });
-
-        if (!isAccepted) {
-          errors.push(`File type must be ${accept}`);
-        }
-      }
-
-      return errors;
-    },
-    [accept]
-  );
-
-  const processFiles = useCallback(
-    (fileList: FileList) => {
-      const newFiles: FileWithPreview[] = [];
-      const newErrors: string[] = [];
-
-      Array.from(fileList).forEach((file) => {
-        const fileErrors = validateFile(file);
-        if (fileErrors.length > 0) {
-          newErrors.push(...fileErrors);
-          return;
-        }
-
-        const preview = URL.createObjectURL(file);
-        newFiles.push({
-          id: Math.random().toString(36).slice(2),
-          file,
-          preview,
-        });
-      });
-
-      if (newErrors.length > 0) {
-        setErrors(newErrors);
-        return;
-      }
-
-      setFiles((prevFiles) => {
-        // If not multiple, replace existing files
-        const updatedFiles = multiple ? [...prevFiles, ...newFiles] : newFiles;
-        // Clean up old previews if not multiple
-        if (!multiple) {
-          prevFiles.forEach((file) => URL.revokeObjectURL(file.preview));
-        }
-        return updatedFiles;
-      });
-      setErrors([]);
-    },
-    [multiple, validateFile]
-  );
-
-  const handleDragEnter = useCallback((e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounter.current++;
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounter.current--;
-    if (dragCounter.current === 0) {
-      setIsDragging(false);
+  function select(files: FileList | null) {
+    if (!files?.length) return;
+    const selected = Array.from(files);
+    if (selected.some((file) => !formats.includes(file.type))) {
+      setError("Choose a PNG, JPEG or WebP image.");
+      return;
     }
-  }, []);
+    setError("");
+    onFiles(selected);
+  }
 
-  const handleDragOver = useCallback((e: DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  }, []);
+  function resetDrag() {
+    dragDepth.current = 0;
+    setDragging(false);
+  }
 
-  const handleDrop = useCallback(
-    (e: DragEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      setIsDragging(false);
-      dragCounter.current = 0;
+  function handleDrag(event: Pick<DragEvent, "type" | "dataTransfer" | "preventDefault">) {
+    if (event.type === "dragleave") {
+      dragDepth.current = Math.max(0, dragDepth.current - 1);
+      if (!dragDepth.current) setDragging(false);
+      return;
+    }
 
-      const droppedFiles = e.dataTransfer?.files;
-      if (!droppedFiles?.length) return;
+    const transfer = event.dataTransfer;
+    if (!transfer?.types.includes("Files") && !transfer?.files.length) return;
+    event.preventDefault();
 
-      processFiles(droppedFiles);
-    },
-    [processFiles]
-  );
+    if (event.type === "drop") {
+      resetDrag();
+      select(transfer.files);
+    } else if (event.type === "dragenter" || !dragDepth.current) {
+      dragDepth.current++;
+      setDragging(true);
+    }
+  }
 
-  const openFileDialog = useCallback(() => {
-    inputRef.current?.click();
-  }, []);
+  const onPageDrag = useEffectEvent(handleDrag);
+  useEffect(() => {
+    if (dropTarget !== "page") return;
 
-  const handleChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => {
-      const selectedFiles = e.target.files;
-      if (!selectedFiles?.length) return;
+    const controller = new AbortController();
+    const options = { capture: true, signal: controller.signal };
+    let idleTimer: number;
 
-      processFiles(selectedFiles);
-      // Reset input value to allow selecting the same file again
-      e.target.value = "";
-    },
-    [processFiles]
-  );
+    function onDrag(event: DragEvent) {
+      onPageDrag(event);
+      // External drags can stop sending dragover without a final dragleave or dragend.
+      window.clearTimeout(idleTimer);
+      if (dragDepth.current) idleTimer = window.setTimeout(resetDrag, 1200);
+    }
 
-  const removeFile = useCallback((id: string) => {
-    setFiles((prevFiles) => {
-      const fileToRemove = prevFiles.find((file) => file.id === id);
-      if (fileToRemove) {
-        URL.revokeObjectURL(fileToRemove.preview);
-      }
-      return prevFiles.filter((file) => file.id !== id);
-    });
-    setErrors([]);
-  }, []);
+    for (const type of ["dragenter", "dragover", "dragleave", "drop"] as const) {
+      window.addEventListener(type, onDrag, options);
+    }
+    window.addEventListener("dragend", resetDrag, options);
+    window.addEventListener("blur", resetDrag, { signal: controller.signal });
+    return () => {
+      controller.abort();
+      window.clearTimeout(idleTimer);
+    };
+  }, [dropTarget]);
 
-  const getInputProps = useCallback(
-    () => ({
-      type: "file",
-      accept,
-      multiple,
-      onChange: handleChange,
+  return {
+    isDragging,
+    error,
+    openFileDialog: () => inputRef.current?.click(),
+    inputProps: {
       ref: inputRef,
-    }),
-    [accept, multiple, handleChange]
-  );
-
-  return [
-    { files, isDragging, errors },
-    {
-      handleDragEnter,
-      handleDragLeave,
-      handleDragOver,
-      handleDrop,
-      openFileDialog,
-      removeFile,
-      getInputProps,
+      type: "file",
+      hidden: true,
+      accept: formats.join(","),
+      multiple: true,
+      onChange(event: ChangeEvent<HTMLInputElement>) {
+        select(event.currentTarget.files);
+        event.currentTarget.value = "";
+      },
     },
-  ];
+    // A page listener already covers the dropzone itself.
+    dropProps:
+      dropTarget === "page"
+        ? {}
+        : {
+            onDragEnter: handleDrag,
+            onDragOver: handleDrag,
+            onDragLeave: handleDrag,
+            onDrop: handleDrag,
+          },
+  };
 }

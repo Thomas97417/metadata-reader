@@ -1,23 +1,39 @@
-import { EnvelopeIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
+import { ArrowUpRightIcon } from "@heroicons/react/20/solid";
+import { Brand } from "@/components/ui/brand";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-border">
-      <div className="m-4 flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
-        <p className="text-sm text-muted-foreground">
-          © 2026 <span className="font-semibold text-primary">Metadata Reader</span>
-        </p>
-
-        <a
-          href="mailto:contact@metadata-reader.com?subject=Contact%20Metadata%20Reader"
-          className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+    <footer className="border-t bg-background">
+      <div className="shell grid items-center gap-y-7 py-9 sm:grid-cols-[auto_1fr] md:py-12 lg:flex lg:justify-between">
+        <Brand />
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-3 gap-x-5 gap-y-4 text-sm text-muted-foreground min-[480px]:flex sm:order-last sm:col-span-2 sm:gap-x-7 lg:order-none xl:gap-x-8"
         >
-          <EnvelopeIcon className="w-4 h-4" />
-          contact@metadata-reader.com
-        </a>
+          <Link className="hover:text-foreground" href="/tools">
+            Tools
+          </Link>
+          <Link className="hover:text-foreground" href="/faq">
+            FAQ
+          </Link>
+          <Link className="hover:text-foreground" href="/terms">
+            Terms
+          </Link>
+          <Link className="hover:text-foreground" href="/privacy">
+            Privacy
+          </Link>
+          <a
+            href="mailto:contact@metadata-reader.com"
+            className="inline-flex items-center gap-1 hover:text-foreground"
+          >
+            Contact <ArrowUpRightIcon className="size-3.5" />
+          </a>
+        </nav>
+        <p className="text-[13px] text-muted-foreground sm:justify-self-end">
+          © {new Date().getFullYear()} Metadata Reader
+        </p>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

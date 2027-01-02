@@ -1,0 +1,613 @@
+.hero {
+  --paper: #fcf8f0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--paper);
+  color: #1b1a17;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  min-height: clamp(38rem, 48vw, 52rem);
+  padding-block: 4.5rem 5.25rem;
+  pointer-events: none;
+}
+
+.copy {
+  width: fit-content;
+  pointer-events: auto;
+}
+
+.title {
+  margin-left: -0.045em;
+  font-size: clamp(4rem, 6.45vw, 6.95rem);
+  line-height: 1;
+  letter-spacing: -0.063em;
+  white-space: nowrap;
+}
+
+.title em {
+  letter-spacing: -0.04em;
+  font-size: 1.15em;
+}
+
+.intro {
+  max-width: 26em;
+  margin-top: clamp(1.15rem, 1.7vw, 1.9rem);
+  font-size: clamp(1.0625rem, 1.33vw, 1.3rem);
+  line-height: 1.55;
+  letter-spacing: -0.017em;
+  color: #514d46;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  margin-block: 2rem 1.3rem;
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #55524c;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+}
+
+.stage {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+}
+
+.art {
+  object-fit: cover;
+  object-position: 72% 20%;
+  opacity: 0;
+  transition: opacity 550ms ease;
+  user-select: none;
+}
+
+.art[data-visible="true"] {
+  opacity: 1;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      rgb(252 248 240 / 83%) 25%,
+      rgb(252 248 240 / 20%) 53%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 42% 23% at 91% 100%, #100d0b90 0%, transparent 100%);
+}
+
+.annotations {
+  --wire: rgb(255 255 255 / 90%);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Keep the point and its connector fixed while the label opens. */
+.annotations > div {
+  position: absolute;
+}
+
+.annotations dl {
+  background: rgb(255 253 248 / 87%);
+  border: 1px solid rgb(255 255 255 / 90%);
+  border-radius: 0.9rem;
+  padding: 0.8rem 1rem;
+  box-shadow:
+    0 6px 26px rgb(46 35 23 / 10%),
+    0 1px 5px rgb(46 35 23 / 6%);
+  backdrop-filter: blur(15px);
+}
+
+.annotations dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font: 520 0.68rem/1.35 var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #605d57;
+}
+
+.annotations dt svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  stroke-width: 1.8px;
+}
+
+.annotations dd {
+  font-size: 0.96rem;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+  line-height: 1.45;
+}
+
+.model {
+  --delay: 100ms;
+  --point: 100% 100%;
+  top: 13.5%;
+  right: 40.5%;
+  min-width: 8.6rem;
+}
+
+.seed {
+  --delay: 480ms;
+  --point: 0% 0%;
+  left: 83%;
+  top: 63.5%;
+  min-width: 8.6rem;
+}
+
+.prompt {
+  --delay: 290ms;
+  --point: 100% 0%;
+  right: 37%;
+  top: 61%;
+  width: clamp(12rem, 16.8vw, 16.5rem);
+}
+
+.prompt dd {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-weight: 460;
+  font-size: 0.9rem;
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+}
+
+.seed dd {
+  font-family: var(--font-geist-mono);
+  font-weight: 500;
+}
+
+.annotations > div::before,
+.annotations > div::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+
+.annotations > div::before {
+  width: var(--dx);
+  height: var(--dy);
+  border-color: var(--wire);
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 1px 1px #311b0659);
+}
+
+.annotations > div::after {
+  width: 0.7rem;
+  height: 0.7rem;
+  translate: -50% -50%;
+  background: #fa532b;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 5px rgb(255 255 255 / 32%),
+    0 1px 7px #0002;
+}
+
+.model,
+.prompt {
+  --dx: 5vw;
+  --dy: 3.1vw;
+}
+
+.annotations .model::before {
+  left: 100%;
+  top: 50%;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-top-right-radius: 0.55rem;
+}
+
+.model::after {
+  left: calc(100% + var(--dx));
+  top: calc(50% + var(--dy));
+}
+
+.annotations .prompt::before {
+  left: 100%;
+  bottom: 50%;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+  border-bottom-right-radius: 0.55rem;
+}
+
+.prompt::after {
+  left: calc(100% + var(--dx));
+  top: calc(50% - var(--dy));
+}
+
+.seed {
+  --dx: 2.85vw;
+  --dy: 5vw;
+}
+
+.annotations .seed::before {
+  right: 100%;
+  bottom: 50%;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-bottom-left-radius: 0.55rem;
+}
+
+.seed::after {
+  left: calc(-1 * var(--dx));
+  top: calc(50% - var(--dy));
+}
+
+.controls {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--gutter), (100% - 86rem) / 2);
+  bottom: 2.15rem;
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+}
+
+.picker {
+  display: flex;
+  gap: 0.78rem;
+}
+
+.picker button {
+  position: relative;
+  width: 3.65rem;
+  height: 2.55rem;
+  border-radius: 0.55rem;
+  box-shadow: 0 2px 6px #0003;
+  transition: transform 200ms;
+}
+
+.picker button:hover {
+  transform: translateY(-3px);
+}
+
+.picker button[aria-pressed="true"] {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.picker button:focus-visible,
+.try:focus-visible {
+  outline: 3px solid #ff805c;
+  outline-offset: 4px;
+}
+
+.picker img {
+  object-fit: cover;
+  object-position: right;
+  border-radius: inherit;
+}
+
+.try {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgb(24 22 20 / 60%);
+  backdrop-filter: blur(14px);
+  color: white;
+  border: 1px solid rgb(255 255 255 / 40%);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding: 0.67rem 1rem;
+  border-radius: 3rem;
+  transition: background 200ms;
+}
+
+.try:hover {
+  background: rgb(24 22 20 / 90%);
+}
+
+:global(.dark) .hero {
+  --paper: #181817;
+  color: var(--foreground);
+}
+
+:global(.dark) .stage::after {
+  background:
+    linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      rgb(24 24 23 / 97%) 26%,
+      rgb(24 24 23 / 76%) 41%,
+      transparent 68%
+    ),
+    linear-gradient(0deg, #0d0b0a96, transparent 30%);
+}
+
+:global(.dark) .art {
+  filter: brightness(0.78);
+}
+:global(.dark) .intro,
+:global(.dark) .privacy {
+  color: #e3e1da;
+}
+:global(.dark) .annotations dl {
+  background: #1b1b19d9;
+  border-color: #ffffff40;
+}
+:global(.dark) .annotations dt {
+  color: #d3cfc6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .annotations > div::after {
+    animation: markPoint 360ms ease-out var(--delay) backwards;
+  }
+
+  .annotations > div::before {
+    animation: drawWire 280ms ease-in-out calc(var(--delay) + 100ms) backwards;
+  }
+
+  .annotations dl {
+    transform-origin: right center;
+    animation: openLabel 360ms cubic-bezier(0.2, 0.8, 0.25, 1) calc(var(--delay) + 320ms)
+      backwards;
+  }
+
+  .seed dl {
+    transform-origin: left center;
+  }
+}
+
+@keyframes markPoint {
+  from {
+    opacity: 0;
+    scale: 0.25;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+@keyframes drawWire {
+  from {
+    clip-path: circle(0% at var(--point));
+  }
+  to {
+    clip-path: circle(150% at var(--point));
+  }
+}
+
+@keyframes openLabel {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (min-width: 1840px) {
+  .art {
+    object-position: 72% 29%;
+  }
+}
+
+@media (max-width: 1150px) {
+  .title {
+    font-size: 6.4vw;
+  }
+  .intro {
+    max-width: 41vw;
+  }
+  .actions {
+    margin-top: 1.6rem;
+  }
+  .actions button {
+    font-size: 0.94rem;
+    padding-inline: 1.25rem;
+    height: 3.1rem;
+  }
+  .prompt {
+    right: 33.5%;
+    top: 62%;
+  }
+  .seed {
+    left: auto;
+    right: 3.4%;
+  }
+  .model {
+    right: 38%;
+  }
+  .annotations dl {
+    padding: 0.66rem 0.87rem;
+  }
+}
+
+@media (min-width: 861px) and (max-width: 990px) {
+  .art {
+    object-position: 64% top;
+  }
+  .actions button {
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    gap: 0.45rem;
+  }
+  .model {
+    right: 36.5%;
+  }
+  .prompt {
+    right: 30.5%;
+    width: 11.25rem;
+  }
+  .seed {
+    right: 2%;
+  }
+  .seed,
+  .model {
+    min-width: 7.25rem;
+  }
+  .annotations dd {
+    font-size: 0.825rem;
+  }
+  .controls {
+    gap: 1rem;
+    right: 3%;
+  }
+}
+
+@media (max-width: 860px) {
+  .content {
+    min-height: auto;
+    justify-content: center;
+    text-align: center;
+    padding-block: clamp(2.6rem, 8vw, 4.5rem) 0;
+  }
+
+  .actions,
+  .privacy {
+    justify-content: center;
+  }
+  .title {
+    font-size: min(11.9vw, 4.8rem);
+    margin-left: 0;
+  }
+  .intro {
+    max-width: 27em;
+    font-size: clamp(1rem, 3.4vw, 1.125rem);
+    margin: 1rem auto 0;
+  }
+  .actions {
+    margin: 1.45rem auto 1rem;
+  }
+  .privacy {
+    font-size: 0.8125rem;
+  }
+  .stage {
+    position: relative;
+    margin-top: 0.6rem;
+    height: clamp(23rem, 93vw, 32rem);
+  }
+  .art {
+    object-position: 85% top;
+  }
+  .stage::after,
+  :global(.dark) .stage::after {
+    background:
+      linear-gradient(to bottom, var(--paper), transparent 16%),
+      linear-gradient(to top, rgb(15 14 12 / 64%), transparent 26%);
+  }
+  .annotations dl {
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.7rem;
+  }
+  .model {
+    top: 20%;
+    right: 64%;
+    min-width: 6.6rem;
+    --dx: 9vw;
+    --dy: 4vw;
+  }
+  .seed {
+    --delay: 290ms;
+    top: 57%;
+    right: 5%;
+    min-width: 0;
+    --dx: 5.5vw;
+    --dy: 8vw;
+  }
+  .annotations dt {
+    font-size: 0.58rem;
+    gap: 0.25rem;
+    margin-bottom: 0.12rem;
+  }
+  .annotations dt svg {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .annotations dd {
+    font-size: 0.8rem;
+  }
+  .prompt {
+    display: none;
+  }
+  .controls {
+    bottom: 1.55rem;
+    right: 0;
+    width: 100%;
+    justify-content: center;
+    gap: 1.1rem;
+  }
+  .picker {
+    gap: 0.68rem;
+  }
+  .picker button {
+    width: 3rem;
+    height: 2.2rem;
+  }
+  .try {
+    font-size: 0.8rem;
+    gap: 0.35rem;
+    padding: 0.65rem 0.8rem;
+  }
+}
+
+@media (max-width: 475px) {
+  .title {
+    font-size: 12.6vw;
+  }
+  .actions button {
+    padding-inline: 0;
+    height: 3rem;
+    font-size: clamp(0.77rem, 3.5vw, 0.97rem);
+    flex: 1;
+    gap: 0.35rem;
+  }
+  .intro {
+    text-wrap: pretty;
+  }
+  .model {
+    right: 63%;
+  }
+  .seed {
+    top: 60%;
+  }
+  .model {
+    min-width: 0;
+    max-width: 34%;
+  }
+  .art {
+    object-position: 87% top;
+  }
+}
+
+@media (max-width: 370px) {
+  .picker button {
+    width: 2.3rem;
+    height: 2rem;
+  }
+  .controls {
+    gap: 0.87rem;
+  }
+  .model {
+    right: auto;
+    top: 13%;
+    left: 4%;
+    --dx: 6vw;
+  }
+}

@@ -1,87 +1,70 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { CheckIcon, ClipboardDocumentIcon } from "@heroicons/react/24/outline";
+import { useState, type ReactNode } from "react";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "./tooltip";
+  CheckIcon,
+  Square2StackIcon,
+  ExclamationCircleIcon,
+} from "@heroicons/react/24/outline";
+import { cn } from "@/lib/utils";
 
-type CopyToClipboardProps = {
-  parametersSections: string;
-  copied: boolean;
-  setCopied: (copied: boolean) => void;
-  text: string;
-};
-
-const iconVariants = {
-  initial: { scale: 0.5, opacity: 0 },
-  animate: { scale: 1, opacity: 1 },
-  exit: { scale: 0.5, opacity: 0 },
-};
-
-const CopyToClipboard = ({
-  parametersSections,
-  copied,
-  setCopied,
-  text,
-}: CopyToClipboardProps) => {
-  const copyToClipboard = async () => {
-    if (parametersSections !== "") {
-      try {
-        await navigator.clipboard.writeText(parametersSections);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      } catch (err) {
-        console.error("Error when copying to clipboard", err);
-      }
+export default function CopyToClipboard({
+  value,
+  label,
+  children,
+  className,
+}: {
+  value: string;
+  label?: string;
+  children?: ReactNode;
+  className?: string;
+}) {
+  const [status, setStatus] = useState<"copied" | "failed" | null>(null);
+  const feedback =
+    status === "copied"
+      ? "Copied"
+      : status === "failed"
+        ? "Copy failed"
+        : (label ?? "Copy");
+  const Icon =
+    status === "copied"
+      ? CheckIcon
+      : status === "failed"
+        ? ExclamationCircleIcon
+        : Square2StackIcon;
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus("copied");
+    } catch {
+      setStatus("failed");
     }
-  };
-
+    setTimeout(() => setStatus(null), 1600);
+  }
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            onClick={copyToClipboard}
-            className="p-1.5 rounded-md text-muted-foreground hover:text-foreground transition-colors hover:cursor-pointer"
-            disabled={copied}
-          >
-            <AnimatePresence mode="wait" initial={false}>
-              {copied ? (
-                <motion.span
-                  key="check"
-                  variants={iconVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={{ duration: 0.15 }}
-                >
-                  <CheckIcon className="w-4 h-4 text-primary" />
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="copy"
-                  variants={iconVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={{ duration: 0.15 }}
-                >
-                  <ClipboardDocumentIcon className="w-4 h-4" />
-                </motion.span>
-              )}
-            </AnimatePresence>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" className="text-xs">
-          <p>{text}</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <button
+      type="button"
+      aria-label={label}
+      title={feedback}
+      onClick={copy}
+      disabled={!value || !!status}
+      className={cn(
+        "inline-flex min-h-8 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        className,
+      )}
+    >
+      {!label && <span className="sr-only">Copy </span>}
+      {children}
+      <Icon
+        className={cn(
+          "size-4 shrink-0",
+          status === "copied" && "text-success",
+          status === "failed" && "text-destructive",
+        )}
+      />
+      <span className="sr-only" aria-live="polite">
+        {status ? feedback : ""}
+      </span>
+    </button>
   );
-};
-
-export default CopyToClipboard;
+}

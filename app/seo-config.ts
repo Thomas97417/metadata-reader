@@ -5,7 +5,7 @@ export const seoConfig = {
   siteName: "Metadata Reader",
   siteUrl: SITE_URL,
   defaultDescription:
-    "A free, private, browser-based tool to extract and clean image metadata. Read AI generation prompts, EXIF data, and more — nothing leaves your browser.",
+    "Extract and clean image metadata for free. Read AI generation prompts, EXIF data, and more directly in your browser without uploading your images.",
   keywords: [
     "image metadata",
     "EXIF reader",

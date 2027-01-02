@@ -1,68 +1,104 @@
 "use client";
 
-import { Button } from "@/components/ui/buttons/button";
-import {
-  RectangleGroupIcon,
-  PhotoIcon,
-  ArchiveBoxXMarkIcon,
-  QuestionMarkCircleIcon,
-} from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { ArrowUpTrayIcon, Bars2Icon } from "@heroicons/react/24/outline";
+import { Button } from "./buttons/button";
+import ThemeButton from "./buttons/theme-button";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./dropdown-menu";
+import { useWorkspace } from "@/context/workspace-context";
+import { useOpenImages } from "@/hooks/use-open-images";
+import { useFileUpload } from "@/hooks/use-file-upload";
 
-interface NavLink {
-  href: string;
-  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-  label: string;
-}
-
-const allLinks: NavLink[] = [
-  { href: "/", icon: RectangleGroupIcon, label: "Home" },
-  { href: "/extract", icon: PhotoIcon, label: "Extract" },
-  { href: "/clean", icon: ArchiveBoxXMarkIcon, label: "Clean" },
-  { href: "/faq", icon: QuestionMarkCircleIcon, label: "FAQ" },
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/tools", label: "Tools" },
+  { href: "/faq", label: "FAQ" },
 ];
 
-export function NavLinkButton() {
-  const pathname = usePathname();
+export function NavLinks() {
+  const { activePath, openImages } = useOpenImages();
+  const { images, addFiles, isProcessing } = useWorkspace();
+  const adding = activePath === "/tools" && images.length > 0;
+  const { inputProps, openFileDialog, error } = useFileUpload(
+    adding ? addFiles : openImages,
+  );
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <div className="flex items-center gap-1">
-        {allLinks.map((link) => {
-          const isActive = pathname === link.href;
-          return (
-            <Tooltip key={link.href}>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={`hover:cursor-pointer hover:text-foreground hover:bg-primary/15 ${
-                    isActive
-                      ? "text-primary hover:text-primary"
-                      : "text-muted-foreground"
-                  }`}
-                  asChild
+    <>
+      <nav
+        className="hidden h-full items-center gap-8 text-[15px] font-medium tracking-tight min-[861px]:flex lg:gap-10"
+        aria-label="Primary"
+      >
+        {links.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={activePath === href ? "page" : undefined}
+            className="relative flex h-full items-center text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-vermillion"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="relative flex items-center justify-end gap-1 min-[861px]:gap-3">
+        <ThemeButton />
+        <input {...inputProps} aria-label="Select images" />
+        <Button
+          variant="ink"
+          disabled={isProcessing}
+          onClick={openFileDialog}
+          className="hidden h-[42px] min-[861px]:inline-flex"
+        >
+          <ArrowUpTrayIcon strokeWidth={1.9} />
+          {adding ? "Add images" : "Open image"}
+        </Button>
+        {error && (
+          <p
+            className="absolute top-full right-0 mt-2 w-52 rounded-xl border bg-card p-3 text-sm text-destructive shadow-md"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              className="min-[861px]:hidden"
+              variant="ghost"
+              size="icon"
+              aria-label="Navigation menu"
+            >
+              <Bars2Icon className="size-6!" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={10} className="w-52 rounded-2xl p-2">
+            {links.map(({ href, label }) => (
+              <DropdownMenuItem key={href} asChild>
+                <Link
+                  href={href}
+                  aria-current={activePath === href ? "page" : undefined}
+                  className="rounded-xl px-4 py-3 text-base font-medium aria-[current=page]:text-primary"
                 >
-                  <Link href={link.href}>
-                    <link.icon className="h-[1.2rem] w-[1.2rem]" />
-                    <span className="sr-only">{link.label}</span>
-                  </Link>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>{link.label}</p>
-              </TooltipContent>
-            </Tooltip>
-          );
-        })}
+                  {label}
+                </Link>
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuItem
+              onSelect={openFileDialog}
+              disabled={isProcessing}
+              className="gap-2 rounded-xl border-t px-4 py-3 font-medium"
+            >
+              <ArrowUpTrayIcon />
+              {adding ? "Add images" : "Open image"}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-    </TooltipProvider>
+    </>
   );
 }
