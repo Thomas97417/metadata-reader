@@ -40,10 +40,10 @@ function Extract({ reading }: { reading: Reading }) {
   if (!entries.length)
     return (
       <div className="my-auto py-6">
-        <h2 className="text-lg font-semibold tracking-tight">No metadata found</h2>
+        <h2 className="text-lg font-semibold tracking-tight">No readable metadata</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Try the original file. Many sites remove embedded data before you download an
-          image.
+          Some sites strip metadata on upload. Clean image also checks for embedded data the
+          reader can’t display.
         </p>
         <Link
           href="/faq"
@@ -92,6 +92,44 @@ function Extract({ reading }: { reading: Reading }) {
   );
 }
 
+function ProfileReview() {
+  const { active, keepProfileAndClean, cancelProfileReview, isProcessing } = useWorkspace();
+  return (
+    <section className="min-w-0 self-center py-3" aria-labelledby="profile-title">
+      <div role="alert">
+        <h2
+          id="profile-title"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+        >
+          <ExclamationCircleIcon className="size-5 shrink-0 text-primary" />
+          Keep the color profile?
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Editing the ICC profile in{" "}
+          <strong className="font-medium text-foreground wrap-anywhere">
+            {active.file.name}
+          </strong>{" "}
+          could change the colors. You can keep it and clean the rest of the image. The
+          profile may still contain device or creator details.
+        </p>
+      </div>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          className="grow px-3"
+          onClick={cancelProfileReview}
+          disabled={isProcessing}
+        >
+          Cancel
+        </Button>
+        <Button className="grow px-3" onClick={keepProfileAndClean} disabled={isProcessing}>
+          Keep profile &amp; clean
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 export default function MetadataTabs({ original }: { original: Reading | null }) {
   const { active, panel, setPanel, clean, saveCopy, isProcessing } = useWorkspace();
   const copy = useMetadata(active.cleaned);
@@ -104,6 +142,7 @@ export default function MetadataTabs({ original }: { original: Reading | null })
       ? JSON.stringify(original.metadata, null, 2).replace(/\uFFFD/g, " ")
       : "";
   }, [tab, original]);
+  if (active.status === "profile-review") return <ProfileReview />;
   const tabs = [
     { id: "extract", label: active.cleaned ? "Original" : "Extract", icon: ScanIcon },
     { id: "raw", label: "Raw data", icon: CodeBracketIcon },

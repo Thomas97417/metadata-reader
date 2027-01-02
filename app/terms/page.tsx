@@ -53,8 +53,10 @@ const sections = [
           itself may also reveal information.
         </p>
         <p>
-          Keep your original and check the downloaded copy before sharing. WebP copies
-          retain the image data and any embedded color profile.
+          Keep your original and check the downloaded copy before sharing. Copies retain the
+          filename and data needed to display the image. Cleaning removes identifying
+          details from supported color profiles. If you choose to keep an unsupported
+          profile, it may still contain device or creator details.
         </p>
       </>
     ),

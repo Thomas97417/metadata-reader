@@ -49,6 +49,7 @@ function Editor() {
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error ||
             archiveError ||
+            (active.status === "error" && active.message) ||
             (failed === 1
               ? "One image couldn’t be cleaned."
               : "Some images couldn’t be cleaned.") + " Retry or remove the failed files."}

@@ -10,7 +10,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { useWorkspace } from "@/context/workspace-context";
 import { fileSize, cn } from "@/lib/utils";
-import { cleanedName } from "@/lib/download";
 import { Button } from "../ui/buttons/button";
 import { LocalImage } from "../ui/local-image";
 import { ImageOptions } from "./workspace-toolbar";
@@ -46,6 +45,9 @@ function Filmstrip({ onAdd, step }: PreviewProps) {
               key={item.id}
               title={item.file.name}
               aria-label={"Inspect " + item.file.name}
+              aria-description={
+                item.status === "profile-review" ? "Color profile needs review" : undefined
+              }
               aria-pressed={active.id === item.id}
               onClick={() => inspect(item)}
             >
@@ -62,6 +64,9 @@ function Filmstrip({ onAdd, step }: PreviewProps) {
               )}
               {item.status === "error" && (
                 <ExclamationCircleIcon className="absolute -right-1 -bottom-1 size-5 rounded-full bg-background text-destructive" />
+              )}
+              {item.status === "profile-review" && (
+                <ExclamationCircleIcon className="absolute -right-1 -bottom-1 size-5 rounded-full bg-background text-primary" />
               )}
             </button>
           ))}
@@ -154,13 +159,13 @@ export default function ImagePreview({
   step,
   generator,
 }: { generator?: string } & PreviewProps) {
-  const { images, active, panel, suffix, isProcessing, removeFile } = useWorkspace();
+  const { images, active, panel, isProcessing, removeFile } = useWorkspace();
   const [zoom, setZoom] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<React.Touch | null>(null);
   const copy = panel === "cleaned" && active.cleaned;
   const file = copy || active.file;
-  const name = copy ? cleanedName(file.name, suffix) : file.name;
+  const name = file.name;
   const swipe = {
     onTouchStart(e: TouchEvent) {
       start.current = e.touches.length === 1 ? e.touches[0] : null;

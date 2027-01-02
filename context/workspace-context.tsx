@@ -1,11 +1,15 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useRef, useState } from "react";
-import { cleanedName, download, downloadArchive } from "@/lib/download";
+import { download, downloadArchive } from "@/lib/download";
+import type { CleanReport } from "@/lib/clean-image";
+import { CleanError, ColorProfileError } from "@/lib/clean/blocks";
+import { checkCleanedMetadata } from "@/hooks/use-metadata";
 
 type WorkspaceImage = { id: number; file: File } & (
-  | { status: "queued" | "processing" | "error"; cleaned?: never }
-  | { status: "done"; cleaned: File }
+  | { status: "queued" | "processing" | "profile-review"; cleaned?: never }
+  | { status: "error"; message: string; cleaned?: never }
+  | { status: "done"; cleaned: File; report: CleanReport }
 );
 
 type Panel = "extract" | "raw" | "cleaned";
@@ -15,7 +19,6 @@ function useWorkspaceState() {
   const [images, setImages] = useState<WorkspaceImage[]>([]);
   const [activeId, setActiveId] = useState<number>();
   const [panel, setPanel] = useState<Panel>("extract");
-  const [suffix, setSuffix] = useState("_clean");
   const [job, setJob] = useState<"clean" | "zip" | null>(null);
   const [archiveError, setArchiveError] = useState("");
   const busy = useRef(false);
@@ -61,7 +64,13 @@ function useWorkspaceState() {
     setImages((current) => current.map((item) => (item.id === next.id ? next : item)));
   }
 
-  async function clean(items: WorkspaceImage[]) {
+  function cancelProfileReview() {
+    if (busy.current || active.status !== "profile-review") return;
+    updateImage({ id: active.id, file: active.file, status: "queued" });
+    setPanel("extract");
+  }
+
+  async function processImages(items: WorkspaceImage[], approvedProfileId?: number) {
     if (busy.current || !items.length) return;
     busy.current = true;
     setJob("clean");
@@ -69,16 +78,29 @@ function useWorkspaceState() {
     setPanel("cleaned");
     try {
       // Process one file at a time to bound memory use on large batches.
-      for (const { id, file, cleaned } of items) {
-        if (cleaned) continue;
+      for (const { id, file, status } of items) {
+        // A batch retry must never grant permission for another file, even a namesake.
+        const keepColorProfile = status === "profile-review" && id === approvedProfileId;
+        if (status === "done" || (status === "profile-review" && !keepColorProfile))
+          continue;
         updateImage({ id, file, status: "processing" });
         try {
           const { cleanImage } = await import("@/lib/clean-image");
-          const blob = await cleanImage(file);
-          const copy = new File([blob], file.name, { type: blob.type });
-          updateImage({ id, file, status: "done", cleaned: copy });
-        } catch {
-          updateImage({ id, file, status: "error" });
+          const result = await cleanImage(file, { keepColorProfile });
+          if (!(await checkCleanedMetadata(result.cleaned))) {
+            throw new CleanError("The metadata check failed. No copy was made available.");
+          }
+          updateImage({ id, file, status: "done", ...result });
+        } catch (error) {
+          if (error instanceof ColorProfileError) {
+            updateImage({ id, file, status: "profile-review" });
+            continue;
+          }
+          const message =
+            error instanceof CleanError
+              ? error.message
+              : "We couldn’t verify this image. Your original is unchanged.";
+          updateImage({ id, file, status: "error", message });
         }
       }
     } finally {
@@ -93,7 +115,7 @@ function useWorkspaceState() {
     setJob("zip");
     setArchiveError("");
     try {
-      await downloadArchive(images, suffix);
+      await downloadArchive(images);
     } catch {
       setArchiveError(
         "Couldn’t create the archive. Try again or download individual copies.",
@@ -114,14 +136,16 @@ function useWorkspaceState() {
     addFiles,
     removeFile,
     clearAll: () => openFiles([]),
-    suffix,
-    setSuffix,
     job,
     isProcessing: !!job,
-    clean,
+    clean: (items: WorkspaceImage[]) => processImages(items),
+    keepProfileAndClean: () => {
+      if (active.status === "profile-review") return processImages([active], active.id);
+    },
+    cancelProfileReview,
     archiveError,
     saveArchive,
-    saveCopy: (file: File) => download(file, cleanedName(file.name, suffix)),
+    saveCopy: (file: File) => download(file, file.name),
   };
 }
 

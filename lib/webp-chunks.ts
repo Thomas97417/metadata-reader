@@ -8,10 +8,16 @@ export function* webpChunks(buffer: ArrayBuffer) {
   const limit = view.getUint32(4, true) + 8;
   if (limit > buffer.byteLength) throw new Error("Truncated WebP file");
 
+  yield* webpImageChunks(buffer, 12, limit);
+}
+
+// An animation frame has its own sequence of padded RIFF subchunks.
+export function* webpImageChunks(buffer: ArrayBuffer, offset: number, limit: number) {
+  const view = new DataView(buffer);
   let hasImage = false;
-  let offset = 12;
   while (offset < limit) {
-    const chunkId = tag(offset);
+    if (offset + 8 > limit) throw new Error("Truncated WebP header");
+    const chunkId = String.fromCharCode(...new Uint8Array(buffer, offset, 4));
     const chunkSize = view.getUint32(offset + 4, true);
     const chunkDataOffset = offset + 8;
     const end = chunkDataOffset + chunkSize + (chunkSize % 2);

@@ -15,9 +15,15 @@ Open an image to see the details saved by the camera or generator.
 
 ### Clean Metadata
 
-Choose **Clean image** to prepare a copy. Switch between **Original** and **Cleaned** to inspect the actual files, then use **Download copy**. Edit the file suffix beside the cleaned filename to change it for all exports.
+Choose **Clean image** to remove descriptive metadata, including prompts, location, comments, previews, private blocks and trailing data. Cleaning also clears identifying fields in supported ICC v2/v4 profiles while retaining their color transforms. It replaces the profile creation date with a fixed date and clears the old profile ID.
 
-Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the preview. **Clean all** processes every open image. Use **Download ZIP** to save the whole batch.
+If the color profile can’t be edited safely, choose **Keep profile & clean** to keep that file’s original profile or **Cancel** to leave the image unprocessed. Other images in the batch continue processing. Use **Review** to find files awaiting a decision. Each retained profile may still contain identifiers, which the report flags.
+
+The Studio verifies the encoded image streams byte for byte, checks the remaining blocks and runs the metadata reader on each output. Switch between **Original** and **Cleaned** to review the report, then use **Download copy**.
+
+Cleaning never re-encodes pixels. Orientation, color, transparency and animation controls may remain. Multi-picture JPEGs and files that fail verification are blocked. Text or other information encoded into pixels, visual watermarks and filenames remain unchanged. Review those separately before sharing.
+
+Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the preview. **Clean all** processes every open image. **Download ZIP** preserves the original filenames and places duplicates in numbered folders to prevent overwrites.
 
 ### Supported formats
 
@@ -51,13 +57,14 @@ Switch images in **Studio** with the thumbnails, arrow keys or a swipe on the pr
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 26.x
 - npm (or yarn / pnpm / bun)
 
 ### Installation
 
 ```bash
 npm install
+npm test
 ```
 
 ### Environment variables
@@ -115,7 +122,8 @@ context/
 
 lib/
   webp-parser.ts        # Custom WebP RIFF container parser
-  clean-image.ts        # Metadata stripping logic
+  clean-image.ts        # Lossless cleaning and reports
+  clean/                # Format readers, color profiles and verification
   download.ts           # File names, individual downloads and ZIP archives
   types.ts              # TypeScript types
 

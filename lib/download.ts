@@ -1,9 +1,26 @@
-export function cleanedName(original: string, suffix: string, index = 1) {
-  const dot = original.lastIndexOf(".");
-  const base = dot > 0 ? original.slice(0, dot) : original;
-  const extension = dot > 0 ? original.slice(dot) : "";
-  const number = index > 1 ? ` (${index})` : "";
-  return `${base}${suffix}${number}${extension}`.replace(/[\\/]/g, "_");
+// Keep basenames intact on case-insensitive and Unicode-normalizing filesystems.
+export function archivePaths(names: string[]) {
+  const keys = names.map((name) => name.normalize("NFC").toLowerCase());
+  const reserved = new Set(keys);
+  const seen = new Set<string>();
+  let folder = 1;
+  return names.map((name, i) => {
+    if (
+      !name ||
+      name === "." ||
+      name === ".." ||
+      /[\\/]/.test(name) ||
+      name.includes("\0") ||
+      /^[a-z]:/i.test(name)
+    )
+      throw new Error("Unsafe ZIP path");
+    if (!seen.has(keys[i])) {
+      seen.add(keys[i]);
+      return name;
+    }
+    while (reserved.has(String(folder))) folder++;
+    return folder++ + "/" + name;
+  });
 }
 
 export function download(blob: Blob, name: string) {
@@ -17,15 +34,14 @@ export function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function downloadArchive(items: { cleaned?: File }[], suffix: string) {
+export async function downloadArchive(items: { cleaned?: File }[]) {
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
-  for (const { cleaned } of items) {
-    if (!cleaned) continue;
-    let index = 1;
-    let name = cleanedName(cleaned.name, suffix);
-    while (zip.file(name)) name = cleanedName(cleaned.name, suffix, ++index);
-    zip.file(name, cleaned);
-  }
+  const copies = items.map(({ cleaned }) => {
+    if (!cleaned) throw new Error("Incomplete batch");
+    return cleaned;
+  });
+  const paths = archivePaths(copies.map((file) => file.name));
+  copies.forEach((file, i) => zip.file(paths[i], file, { createFolders: false }));
   download(await zip.generateAsync({ type: "blob" }), "cleaned_images.zip");
 }

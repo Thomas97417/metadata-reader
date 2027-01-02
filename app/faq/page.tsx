@@ -33,12 +33,17 @@ const faqs = [
     question: "What does cleaning remove?",
     defaultOpen: true,
     answer:
-      "Clean removes EXIF data like GPS coordinates and camera settings, as well as AI prompts and seeds. Visible watermarks stay in place.",
+      "Clean image removes embedded GPS coordinates, camera details, prompts, comments and identifiers in supported color profiles. The Cleaned tab shows what was removed and what was preserved. Details visible or hidden in the pixels stay in place.",
+  },
+  {
+    question: "Will cleaning affect image quality or filenames?",
+    answer:
+      "The Studio keeps the original filename and verifies the image data without recompressing it. If editing a color profile could change the colors, you can keep it for that image or cancel. A retained profile may still contain device or creator details. Your browser may add a number if the filename already exists.",
   },
   {
     question: "Can I clean several images at once?",
     answer:
-      "Yes. Open several images and choose Clean all to process the whole batch. Select a thumbnail to review a copy, then download it individually or choose Download ZIP to save all copies.",
+      "Yes. Select Clean all. If an image needs your attention, the rest of the batch continues. Review individual copies from the thumbnails or use Download ZIP once all copies are ready. Duplicate filenames are kept in separate folders.",
   },
   {
     question: "Why are my LoRAs missing?",

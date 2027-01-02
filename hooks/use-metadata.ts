@@ -28,14 +28,41 @@ async function readMetadata(file: File): Promise<Reading> {
 // File identity keeps duplicates independent and lets removed files be collected.
 const readings = new WeakMap<File, Promise<Reading>>();
 
+function getReading(file: File) {
+  const pending = readings.get(file) ?? readMetadata(file);
+  readings.set(file, pending);
+  return pending;
+}
+
+const imageProperties = new Set([
+  "ImageWidth",
+  "ImageHeight",
+  "BitDepth",
+  "ColorType",
+  "Compression",
+  "Filter",
+  "Interlace",
+  "Orientation",
+  "ProfileName",
+  "YCbCrPositioning",
+]);
+
+// Run the independent inspector even for batch files the user never opens.
+export async function checkCleanedMetadata(file: File) {
+  const reading = await getReading(file);
+  return (
+    reading.status === "ready" &&
+    !reading.generation &&
+    Object.keys(reading.metadata ?? {}).every((key) => imageProperties.has(key))
+  );
+}
+
 export function useMetadata(file?: File) {
   const [result, setResult] = useState<{ file: File; reading: Reading }>();
   useEffect(() => {
     if (!file) return;
     let active = true;
-    const pending = readings.get(file) ?? readMetadata(file);
-    readings.set(file, pending);
-    pending.then((reading) => {
+    getReading(file).then((reading) => {
       if (active) setResult({ file, reading });
     });
     return () => {
