@@ -79,6 +79,10 @@ NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=your_posthog_token
 NEXT_PUBLIC_POSTHOG_HOST=your_posthog_host
 ```
 
+In production, leave `NEXT_PUBLIC_SITE_URL` unset or set it to `https://www.metadata-reader.com`.
+In Vercel's **Settings → Domains**, set `metadata-reader.com` to redirect permanently (308)
+to `www.metadata-reader.com`. This domain redirect runs before the Next.js redirect.
+
 ### Development
 
 ```bash

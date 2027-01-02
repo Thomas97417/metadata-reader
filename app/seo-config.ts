@@ -1,9 +1,8 @@
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://metadata-reader.com";
+import { siteOrigin } from "../lib/site-url.mjs";
 
 export const seoConfig = {
   siteName: "Metadata Reader",
-  siteUrl: SITE_URL,
+  siteUrl: siteOrigin(process.env.NEXT_PUBLIC_SITE_URL),
   defaultDescription:
     "Extract and clean image metadata for free. Read AI generation prompts, EXIF data, and more directly in your browser without uploading your images.",
   keywords: [
