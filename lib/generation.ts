@@ -206,7 +206,7 @@ export function generationInfo(metadata: Metadata) {
   if (!kindOfPrompt) return null;
   const raw = String(
     kindOfPrompt === "novelai" ? metadata.Comment : metadata[kindOfPrompt],
-  ).replace(/\uFFFD/g, " ");
+  );
   const data = parseGeneration({ kindOfPrompt, metadata, parametersSections: raw });
   const settings = data ? [...data.modelParams, ...data.params] : [];
   const find = (...names: string[]) => settings.find((param) => names.includes(param.key));

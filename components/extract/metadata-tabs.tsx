@@ -139,8 +139,7 @@ export default function MetadataTabs({ original }: { original: Reading | null })
     if (tab === "cleaned" || !original?.metadata) return "";
     if (tab === "extract" && original.generation) return original.generation.raw;
     if (!Object.keys(original.metadata).length) return "";
-    const json = JSON.stringify(original.metadata, null, 2);
-    return tab === "raw" ? json : json.replace(/\uFFFD/g, " ");
+    return JSON.stringify(original.metadata, null, 2);
   }, [tab, original]);
   if (active.status === "profile-review") return <ProfileReview />;
   const tabs = [

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Metadata } from "@/lib/types";
 import { generationInfo, type Generation } from "@/lib/generation";
+import { recoverPngText } from "@/lib/png-text";
 
 export type Reading = {
   status: "ready" | "error";
@@ -11,9 +12,11 @@ export type Reading = {
 async function readMetadata(file: File): Promise<Reading> {
   try {
     const { isWebpFile, parseWebpMetadata } = await import("@/lib/webp-parser");
-    const metadata = isWebpFile(file)
+    const parsed = isWebpFile(file)
       ? await parseWebpMetadata(file)
       : await (await import("exifr")).parse(file, { xmp: true, iptc: true });
+    const metadata =
+      file.type === "image/png" && parsed ? await recoverPngText(file, parsed) : parsed;
     return {
       status: "ready",
       metadata: metadata ?? null,
